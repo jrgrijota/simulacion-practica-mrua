@@ -10,7 +10,7 @@
 //  la masa influye en milésimas. El electroimán tarda entre 0,6 y
 //  2,4 ms en soltar: es lo único que hace bailar los tiempos. Lo
 //  demás depende de dónde ponga el alumno la fotopuerta y de cómo
-//  lea la cinta.
+//  lea la escala.
 // ============================================================
 
 const REDUCIDO = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

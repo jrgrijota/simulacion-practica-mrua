@@ -9,7 +9,7 @@
 // ============================================================
 
 const PASOS = [
-    ['Ver dónde sale el carrito', 'Todas las distancias se cuentan desde aquí. Lleva la lupa sobre el índice rojo del carrito, sujeto por el electroimán, y lee la cinta en la vista ampliada.'],
+    ['Ver dónde sale el carrito', 'Todas las distancias se cuentan desde aquí. Lleva la lupa sobre el índice rojo del carrito, sujeto por el electroimán, y lee la escala en la vista ampliada.'],
     ['Fotopuerta a unos 20 cm: soltar tres veces', 'Arrastra la fotopuerta para que su haz quede entre 15 y 25 cm más abajo de la salida. Lee con la lupa dónde está su índice y apunta x, lo que recorre el carrito. Pulsa SOLTAR y apunta t; toca el carrito para subirlo y repite dos veces.'],
     ['Velocidad al pasar por la fotopuerta', 'Copia el Δt de la última bajada: lo que tarda la bandera (10,0 mm) en cruzar el haz. Con él, v = 0,0100 m / Δt.'],
     ['Cuatro posiciones más', 'Hasta 90 cm de la salida, bien repartidas. En cada una: x, t y Δt. La velocidad la calcula el cuaderno.'],
@@ -89,9 +89,9 @@ function revisarX(mm, dec) {
     if (enMarcha()) return T('Espera a que el carrito se pare.');
     if (Math.abs(mm - E.gate) <= 1) return T('Has apuntado dónde está la fotopuerta ({g} cm). x es lo que recorre el carrito: desde la salida (10,0 cm) hasta el haz.', { g: n1(E.gate / 10) });
     if (Math.abs(mm - (E.gate - R_SALIDA)) <= 1) return T('Restas 1,0 cm, que es donde está la trasera del carrito. La salida la marca el índice rojo, el borde de la bandera: 10,0 cm.');
-    if (Math.abs(mm - real) > 0.8) return T('No coincide con donde está la fotopuerta. Lleva la lupa a su índice rojo, lee la cinta y réstale la salida.');
-    if (dec === 0) return T('Faltan cifras: la cinta da milímetros. Escribe también la décima de centímetro.');
-    if (dec > 1) return T('Sobran cifras: con esta cinta no se aprecia menos de un milímetro.');
+    if (Math.abs(mm - real) > 0.8) return T('No coincide con donde está la fotopuerta. Lleva la lupa a su índice rojo, lee la escala y réstale la salida.');
+    if (dec === 0) return T('Faltan cifras: la escala da milímetros. Escribe también la décima de centímetro.');
+    if (dec > 1) return T('Sobran cifras: con esta escala no se aprecia menos de un milímetro.');
     return '';
 }
 // Busca en lo que ha medido el contador la medida que el alumno apunta (campo: 'vt' o 'vdt')
@@ -109,7 +109,7 @@ function revisarTiempo(m, x, e, campo, o) {
         if (Math.abs(ult[campo] - x) < 0.01 || e.dec !== 4) return T('Copia el tiempo del contador con sus cuatro decimales: marca {v} s.', { v: n4(ult[campo]) });
         return T('Ese tiempo no es el de tu última bajada: el contador marca {v} s.', { v: n4(ult[campo]) });
     }
-    if (Math.abs(m.gate - o.gate) > 0.6) return T('Esa bajada se midió con la fotopuerta en otro sitio. Vuelve a ponerla donde apuntaste x ({g} cm en la cinta) o apunta otra x.', { g: n1(o.gate / 10) });
+    if (Math.abs(m.gate - o.gate) > 0.6) return T('Esa bajada se midió con la fotopuerta en otro sitio. Vuelve a ponerla donde apuntaste x ({g} cm en la escala) o apunta otra x.', { g: n1(o.gate / 10) });
     if (m.pesas !== o.pesas) return T(o.pesas ? 'En esa bajada el carrito no llevaba las dos pesas.' : 'En esa bajada el carrito llevaba pesas. En esta parte va sin ellas.');
     return '';
 }
@@ -130,13 +130,13 @@ function comprobar(id) {
 
     if (id === 'x0') {
         const f = { cm: 10, mm: 1, m: 1000 }[u];
-        if (!f) { revisa(T('Mira la unidad: una posición en la cinta se mide en centímetros (cm), milímetros (mm) o metros (m).')); return hecho(); }
+        if (!f) { revisa(T('Mira la unidad: una posición en la escala se mide en centímetros (cm), milímetros (mm) o metros (m).')); return hecho(); }
         const mm = x * f, dec = e.dec - (f === 1 ? -1 : f === 1000 ? 2 : 0);
         if (E.c.est !== 'iman') revisa(T('Para ver dónde sale, el carrito tiene que estar sujeto por el electroimán: tócalo para subirlo.'));
         else if (Math.abs(mm - R_SALIDA) <= 1) revisa(T('Esa es la trasera del carrito. La salida la marca el índice rojo, que baja desde el borde delantero de la bandera: ese borde es el que corta el haz.'));
-        else if (Math.abs(mm - X_SALIDA) > 0.8) revisa(T('No coincide. Lleva la lupa hasta el índice rojo del carrito y lee la cinta en la vista ampliada.'));
-        else if (dec === 0) revisa(T('Faltan cifras: la cinta da milímetros. Escribe también la décima de centímetro.'));
-        else if (dec > 1) revisa(T('Sobran cifras: con esta cinta no se aprecia menos de un milímetro.'));
+        else if (Math.abs(mm - X_SALIDA) > 0.8) revisa(T('No coincide. Lleva la lupa hasta el índice rojo del carrito y lee la escala en la vista ampliada.'));
+        else if (dec === 0) revisa(T('Faltan cifras: la escala da milímetros. Escribe también la décima de centímetro.'));
+        else if (dec > 1) revisa(T('Sobran cifras: con esta escala no se aprecia menos de un milímetro.'));
         else bien(T('Bien: la bandera sale de 10,0 cm. A partir de aquí, x es lo que recorre desde ese punto.'));
     } else if (id.startsWith('x_r')) {
         const r = id.slice(2), mm = x * 10, pega = revisarX(mm, e.dec), real = E.gate - X_SALIDA;
@@ -155,7 +155,7 @@ function comprobar(id) {
         if (pega) revisa(pega);
         else if (id === 't_reto') {
             const quiere = X_SALIDA + CU.val.xr * 1000;
-            if (Math.abs(m.gate - quiere) > 1.5) revisa(T('Para comprobar tu cálculo, el haz tiene que estar en {g} cm de la cinta: tu x más los 10,0 cm de la salida.', { g: n1(quiere / 10) }));
+            if (Math.abs(m.gate - quiere) > 1.5) revisa(T('Para comprobar tu cálculo, el haz tiene que estar en {g} cm de la escala: tu x más los 10,0 cm de la salida.', { g: n1(quiere / 10) }));
             else {
                 m.usado = true; CU.val.t_reto = m.vt; CU.clavado = Math.abs(m.vt - T_RETO) < 0.015;
                 bien(T(CU.clavado ? '¡Clavado! Tardó {t} s: has predicho dónde estará el carrito a 1,500 s solo con tu a.' : 'Tardó {t} s, {d} s {q} de lo previsto. Repasa tu a o lo bien que has colocado la fotopuerta.', { t: n4(m.vt), d: n3(Math.abs(m.vt - T_RETO)), q: T(m.vt > T_RETO ? 'más' : 'menos') }));
@@ -211,7 +211,7 @@ function comprobar(id) {
             if (Math.abs(m - CU.val.a * T_RETO * T_RETO) / esp < .01) revisa(T('Te sobra el doble: x = ½ · a · t².'));
             else if (Math.abs(m - esp) / esp > .006) revisa(T('Repasa la cuenta: x = ½ · {a} · 1,500².', { a: i18n.num(CU.val.a, 3) }));
             else if (esp * 1000 > 900) revisa(T('Con tu a, el carrito llegaría al tope antes de 1,500 s.'));
-            else { CU.val.xr = esp; bien(T('x = {x} cm. Ahora pon el haz de la fotopuerta en {g} cm de la cinta (tu x más la salida), sube el carrito sin pesas y suéltalo.', { x: n1(esp * 100), g: n1(esp * 100 + 10) })); }
+            else { CU.val.xr = esp; bien(T('x = {x} cm. Ahora pon el haz de la fotopuerta en {g} cm de la escala (tu x más la salida), sube el carrito sin pesas y suéltalo.', { x: n1(esp * 100), g: n1(esp * 100 + 10) })); }
         }
     }
     return hecho();

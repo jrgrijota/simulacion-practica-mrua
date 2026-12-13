@@ -152,107 +152,248 @@
             // pesas ranuradas de latón y repisa
             grad('gLatonD', false, [[0, '#fff1b8'], [.15, '#e3c063'], [.5, '#b48a2c'], [.85, '#7d5d17'], [1, '#5e450f']]) +
             grad('gRepisa', false, [[0, '#fbfbf9'], [.3, '#eceae4'], [1, '#c9c5bb']]) +
+            // ── material realista (2.ª versión) ──
+            '<radialGradient id="gTornillo" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#c9d0d6"/><stop offset=".8" stop-color="#6d7882"/><stop offset="1" stop-color="#4a545d"/></radialGradient>' +
+            grad('gNegro', false, [[0, '#5b636a'], [.08, '#3a4148'], [.35, '#262c31'], [.8, '#181c20'], [1, '#0d1013']]) +
+            grad('gNegroH', true, [[0, '#2a3036'], [.1, '#4a535b'], [.22, '#353c43'], [.7, '#22282d'], [.92, '#1a1f23'], [1, '#2c3238']]) +
+            grad('gAnod', false, [[0, '#9fb6cc'], [.12, '#6f8eae'], [.4, '#4b6c90'], [.75, '#36577b'], [1, '#26425f']]) +
+            grad('gChasis', false, [[0, '#4a5158'], [.1, '#30363c'], [.5, '#22272c'], [.9, '#15191c'], [1, '#0c0e10']]) +
+            '<radialGradient id="gLlanta" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".55" stop-color="#bcc4cb"/><stop offset="1" stop-color="#7a858f"/></radialGradient>' +
+            '<radialGradient id="gNeum" cx=".42" cy=".36" r=".64"><stop offset="0" stop-color="#2a2f34"/><stop offset=".72" stop-color="#1a1e22"/><stop offset=".9" stop-color="#30363b"/><stop offset="1" stop-color="#0a0c0e"/></radialGradient>' +
+            grad('gEscala', false, [[0, '#f2f4f4'], [.5, '#e9ecec'], [1, '#dadfe0']]) +
+            grad('gRanura', false, [[0, '#2b3238'], [.5, '#454e56'], [1, '#7d8790']]) +
+            grad('gHaya2', false, [[0, '#f1d6ab'], [.06, '#e5c08a'], [.5, '#d6aa70'], [.94, '#c39459'], [1, '#9e7140']]) +
+            grad('gHayaL', true, [[0, '#7a5328', .35], [.05, '#7a5328', 0], [.95, '#7a5328', 0], [1, '#5c3c1a', .4]]) +
+            grad('gAcril', true, [[0, '#ffffff', .55], [.18, '#d9edf6', .18], [.8, '#cfe6f1', .14], [1, '#ffffff', .45]]) +
+            grad('gGomaV', false, [[0, '#3f454b'], [.25, '#24292e'], [1, '#0e1114']]) +
+            '<pattern id="pCepillo" width="47" height="2.3" patternUnits="userSpaceOnUse"><path d="M0 .4 H19 M24 .4 H47 M6 1.5 H33" stroke="#ffffff" stroke-width=".3" opacity=".4"/><path d="M11 1.1 H40 M0 1.9 H8" stroke="#56616b" stroke-width=".25" opacity=".22"/></pattern>' +
+            '<pattern id="pMoleteado" width="1.5" height="6" patternUnits="userSpaceOnUse"><rect width=".65" height="6" fill="#000" opacity=".5"/><rect x=".65" width=".35" height="6" fill="#fff" opacity=".18"/></pattern>' +
+            '<pattern id="pRosca" width="6" height="1.25" patternUnits="userSpaceOnUse"><path d="M0 .2 L6 .75" stroke="#38424b" stroke-width=".55" opacity=".75"/><path d="M0 .75 L6 1.25" stroke="#ffffff" stroke-width=".3" opacity=".5"/></pattern>' +
             grad('gGoma', false, [[0, '#4a4f55'], [.4, '#2a2e33'], [1, '#131619']]);
         return d;
     };
 
-    // ── Carril de aluminio de 115 cm con cinta métrica ─────────
-    // Coordenadas propias del carril (px): x = lectura de la cinta en mm · S;
+    // ── Piezas pequeñas comunes ────────────────────────────────
+    // Tornillo visto de frente: 'allen' (hexágono) o 'cruz'
+    K.tornillo = function (p, x, y, r, tipo) {
+        el('circle', { cx: x + .35, cy: y + .5, r: r + .25, fill: '#0b0e11', opacity: .3 }, p);
+        el('circle', { cx: x, cy: y, r, fill: 'url(#gTornillo)', stroke: '#3d464e', 'stroke-width': .3 }, p);
+        if (tipo === 'allen') {
+            const q = r * .48, pts = [];
+            for (let k = 0; k < 6; k++) pts.push((x + q * Math.cos(k * Math.PI / 3)).toFixed(2) + ' ' + (y + q * Math.sin(k * Math.PI / 3)).toFixed(2));
+            el('path', { d: 'M' + pts.join(' L') + 'Z', fill: '#1f252a' }, p);
+        } else {
+            el('path', { d: `M${x - r * .55} ${y} H${x + r * .55} M${x} ${y - r * .55} V${y + r * .55}`, stroke: '#2b3137', 'stroke-width': Math.max(.35, r * .26), 'stroke-linecap': 'round' }, p);
+        }
+    };
+    // Pomo moleteado visto de frente (circular)
+    K.pomoFrente = function (p, x, y, r) {
+        el('circle', { cx: x + .6, cy: y + .9, r: r + .3, fill: '#0b0e11', opacity: .35 }, p);
+        el('circle', { cx: x, cy: y, r, fill: '#1d2227', stroke: '#0a0c0e', 'stroke-width': .4 }, p);
+        el('circle', { cx: x, cy: y, r: r - .7, fill: 'none', stroke: '#59636c', 'stroke-width': 1.1, 'stroke-dasharray': '.55 .65' }, p);
+        el('circle', { cx: x, cy: y, r: r * .55, fill: 'url(#gTornillo)', stroke: '#2e353b', 'stroke-width': .3 }, p);
+        el('path', { d: `M${x - r * .7} ${y - r * .45} A${r * .85} ${r * .85} 0 0 1 ${x + r * .2} ${y - r * .82}`, fill: 'none', stroke: '#fff', 'stroke-width': .5, opacity: .35 }, p);
+    };
+
+    // ── Carril de aluminio de 115 cm con escala grabada ─────────
+    // Coordenadas propias del carril (px): x = lectura de la escala en mm · S;
     // y = 0 en la cara de abajo del perfil, negativo hacia arriba.
     // El banco lo gira el ángulo de la rampa.
     const S = K.S;
-    K.PERFIL = 44 * S;            // alto del perfil
+    K.PERFIL = 44 * S;            // alto del perfil (33 px)
     K.RIEL = K.PERFIL + 3;        // donde apoyan las ruedas
+    // franjas de la cara delantera (px desde la cara de abajo)
+    K.ESC = { top: -K.PERFIL + 7.4, bot: -6.6, r1: [-K.PERFIL + 3.2, -K.PERFIL + 6], r2: [-5.6, -2.8] };
     K.carril = function (p, r0, r1, cinta0, cinta1) {
-        const g = K.g(p), x0 = r0 * S, x1 = r1 * S, h = K.PERFIL;
+        const g = K.g(p), x0 = r0 * S, x1 = r1 * S, h = K.PERFIL, E = K.ESC, w = x1 - x0;
         // sombra propia del perfil sobre la pared
-        el('rect', { x: x0 + 6, y: -h + 9, width: x1 - x0, height: h, rx: 2, fill: '#1c2b38', opacity: .14, filter: 'url(#fS2)' }, g);
-        // labios del riel por donde ruedan las ruedas
-        el('rect', { x: x0 + 2, y: -h - 3, width: x1 - x0 - 4, height: 3.4, rx: 1, fill: 'url(#gAluH)', stroke: '#7c8791', 'stroke-width': .5 }, g);
-        el('line', { x1: x0 + 3, y1: -h - 2.6, x2: x1 - 3, y2: -h - 2.6, stroke: '#fff', 'stroke-width': .8, opacity: .9 }, g);
-        // cara frontal
-        el('rect', { x: x0, y: -h, width: x1 - x0, height: h, rx: 1.5, fill: 'url(#gPerfil)', stroke: '#6f7a84', 'stroke-width': .7 }, g);
-        el('line', { x1: x0 + 2, y1: -h + .8, x2: x1 - 2, y2: -h + .8, stroke: '#fff', 'stroke-width': 1 }, g);
-        el('line', { x1: x0 + 2, y1: -2.2, x2: x1 - 2, y2: -2.2, stroke: '#5d6872', 'stroke-width': .8, opacity: .7 }, g);
-        // cinta métrica adhesiva
-        const ct = -h + 3.2, cb = -3.4, xc0 = cinta0 * S - 6, xc1 = cinta1 * S + 6;
-        el('rect', { x: xc0, y: ct, width: xc1 - xc0, height: cb - ct, fill: 'url(#gCinta)', stroke: '#c9a93a', 'stroke-width': .5 }, g);
-        el('line', { x1: xc0, y1: ct + .6, x2: xc1, y2: ct + .6, stroke: '#fff', 'stroke-width': .8, opacity: .8 }, g);
-        for (let v = cinta0; v <= cinta1; v += 5) {
-            const x = v * S, len = v % 100 === 0 ? 10 : v % 50 === 0 ? 7.5 : v % 10 === 0 ? 5.5 : 3.2;
-            el('line', { x1: x, y1: ct, x2: x, y2: ct + len, stroke: '#1a1d1f', 'stroke-width': v % 100 === 0 ? 1.1 : v % 10 === 0 ? .7 : .45 }, g);
-            if (v % 100 === 0) txt(g, x + (v === 0 ? 1 : 0), cb - 1.5, String(v / 10), { 'font-size': 15, 'font-weight': 700, fill: v === 0 ? '#b3261e' : '#1a1d1f', 'text-anchor': v === 0 ? 'start' : 'middle', 'letter-spacing': -.4 });
+        el('rect', { x: x0 + 6, y: -h + 9, width: w, height: h, rx: 2, fill: '#1c2b38', opacity: .15, filter: 'url(#fS2)' }, g);
+        // canto de arriba: las dos pistas por donde ruedan las ruedas
+        el('rect', { x: x0 + 1, y: -h - 3, width: w - 2, height: 3.6, rx: 1.2, fill: 'url(#gAluH)', stroke: '#76818b', 'stroke-width': .45 }, g);
+        el('line', { x1: x0 + 2, y1: -h - 2.5, x2: x1 - 2, y2: -h - 2.5, stroke: '#ffffff', 'stroke-width': .7, opacity: .95 }, g);
+        el('line', { x1: x0 + 2, y1: -h - .9, x2: x1 - 2, y2: -h - .9, stroke: '#8a949d', 'stroke-width': .5, opacity: .8 }, g);
+        // cara delantera, aluminio anodizado satinado con su cepillado
+        el('rect', { x: x0, y: -h, width: w, height: h, rx: 1.4, fill: 'url(#gPerfil)', stroke: '#6b7680', 'stroke-width': .6 }, g);
+        el('rect', { x: x0, y: -h, width: w, height: h, rx: 1.4, fill: 'url(#pCepillo)' }, g);
+        el('line', { x1: x0 + 1.5, y1: -h + .7, x2: x1 - 1.5, y2: -h + .7, stroke: '#ffffff', 'stroke-width': .9 }, g);
+        // ranuras en T de arriba y de abajo (para sujetar accesorios)
+        [E.r1, E.r2].forEach(q => {
+            el('rect', { x: x0 + 1, y: q[0], width: w - 2, height: q[1] - q[0], fill: 'url(#gRanura)' }, g);
+            el('line', { x1: x0 + 1, y1: q[0] + .25, x2: x1 - 1, y2: q[0] + .25, stroke: '#14191d', 'stroke-width': .5, opacity: .8 }, g);
+            el('line', { x1: x0 + 1, y1: q[1] + .3, x2: x1 - 1, y2: q[1] + .3, stroke: '#ffffff', 'stroke-width': .55, opacity: .85 }, g);
+        });
+        el('line', { x1: x0 + 1.5, y1: -.9, x2: x1 - 1.5, y2: -.9, stroke: '#56616b', 'stroke-width': .7, opacity: .75 }, g);
+        // escala impresa: lámina mate pegada entre las dos ranuras
+        const xc0 = cinta0 * S - 5, xc1 = cinta1 * S + 5, et = E.top - .6, eb = E.bot + .4;
+        el('rect', { x: xc0, y: et, width: xc1 - xc0, height: eb - et, fill: 'url(#gEscala)', stroke: '#b5bcc1', 'stroke-width': .35 }, g);
+        el('line', { x1: xc0, y1: eb - .2, x2: xc1, y2: eb - .2, stroke: '#9aa3aa', 'stroke-width': .35, opacity: .8 }, g);
+        const trazos = [[], [], [], []];   // mm, 5 mm, cm, 5 y 10 cm
+        for (let v = cinta0; v <= cinta1; v++) {
+            const x = (v * S).toFixed(2);
+            if (v % 50 === 0) trazos[3].push(`M${x} ${E.top}v${v % 100 === 0 ? 9.5 : 7.2}`);
+            else if (v % 10 === 0) trazos[2].push(`M${x} ${E.top}v5.2`);
+            else if (v % 5 === 0) trazos[1].push(`M${x} ${E.top}v3.6`);
+            else trazos[0].push(`M${x} ${E.top}v2.4`);
         }
-        // tapones de los extremos
-        [[x0 - 4, x0 + 2], [x1 - 2, x1 + 4]].forEach(q => {
-            el('rect', { x: q[0], y: -h - 4, width: q[1] - q[0], height: h + 5, rx: 1.6, fill: 'url(#gGoma)', stroke: '#0c0f11', 'stroke-width': .6 }, g);
+        el('path', { d: trazos[0].join(''), stroke: '#2a2f33', 'stroke-width': .22, opacity: .55 }, g);
+        el('path', { d: trazos[1].join(''), stroke: '#1d2125', 'stroke-width': .38 }, g);
+        el('path', { d: trazos[2].join(''), stroke: '#15181b', 'stroke-width': .55 }, g);
+        el('path', { d: trazos[3].join(''), stroke: '#111417', 'stroke-width': .85 }, g);
+        el('line', { x1: cinta0 * S, y1: E.top, x2: cinta1 * S, y2: E.top, stroke: '#1d2125', 'stroke-width': .35 }, g);
+        for (let v = 0; v <= cinta1; v += 100) {
+            txt(g, v * S + (v === 0 ? 1.2 : 0), E.bot - 1.2, String(v / 10), { 'font-size': 15, 'font-weight': 600, fill: '#14171a', 'text-anchor': v === 0 ? 'start' : 'middle', 'letter-spacing': -.5 });
+        }
+        txt(g, 14, E.bot - 1.6, 'cm', { 'font-size': 8.5, 'font-weight': 600, fill: '#2a2f33' });
+        // tapas de los extremos (plástico negro atornillado)
+        [[x0 - 4.5, -1], [x1 + 4.5, 1]].forEach(([xe, s]) => {
+            const xa = Math.min(xe, xe - s * 6);
+            el('rect', { x: xa, y: -h - 4, width: 6, height: h + 5, rx: 1.8, fill: 'url(#gNegroH)', stroke: '#0a0c0e', 'stroke-width': .5 }, g);
+            el('line', { x1: xa + 1.2, y1: -h - 3, x2: xa + 1.2, y2: 0, stroke: '#7d8790', 'stroke-width': .5, opacity: .6 }, g);
+            K.tornillo(g, xa + 3, -h / 2, 1.5, 'cruz');
         });
         return g;
     };
 
     // ── Pata niveladora (no gira con el carril): (x, y) donde toca el perfil; alto en px ──
     K.pata = function (p, x, y, alto) {
-        const g = K.g(p);
-        el('rect', { x: x - 9, y: y, width: 18, height: 5, rx: 1, fill: 'url(#gAluH)', stroke: '#5f6b75', 'stroke-width': .6 }, g);
-        el('rect', { x: x - 2.2, y: y + 5, width: 4.4, height: alto - 11, fill: 'url(#gCromo)', stroke: '#5f6b75', 'stroke-width': .5 }, g);
-        for (let k = y + 7; k < y + alto - 7; k += 2.2) el('line', { x1: x - 2.2, y1: k, x2: x + 2.2, y2: k + 1, stroke: '#56626c', 'stroke-width': .5, opacity: .7 }, g);
-        el('path', { d: `M${x - 10} ${y + alto} L${x - 8} ${y + alto - 6} H${x + 8} L${x + 10} ${y + alto} Z`, fill: 'url(#gGoma)', stroke: '#0c0f11', 'stroke-width': .6 }, g);
-        el('rect', { x: x - 6, y: y + alto - 11, width: 12, height: 5, rx: 1.5, fill: 'url(#gPomo)' }, g);
+        const g = K.g(p), yf = y + alto;
+        // sombra de contacto en lo que pisa
+        el('ellipse', { cx: x + 1.5, cy: yf, rx: 13, ry: 2.2, fill: '#1c2b38', opacity: .3, filter: 'url(#fS2)' }, g);
+        // varilla roscada M6 con su rosca
+        const yr0 = y + 6, yr1 = yf - 7;
+        el('rect', { x: x - 2.4, y: yr0, width: 4.8, height: Math.max(1, yr1 - yr0), fill: 'url(#gCromo)', stroke: '#5c6770', 'stroke-width': .4 }, g);
+        el('rect', { x: x - 2.4, y: yr0, width: 4.8, height: Math.max(1, yr1 - yr0), fill: 'url(#pRosca)' }, g);
+        // escuadra de aluminio negro anodizado, atornillada a la ranura de abajo
+        el('path', { d: `M${x - 13} ${y - 9} H${x + 13} V${y + 4.5} Q${x + 13} ${y + 6.5} ${x + 11} ${y + 6.5} H${x - 11} Q${x - 13} ${y + 6.5} ${x - 13} ${y + 4.5} Z`, fill: 'url(#gNegro)', stroke: '#090b0d', 'stroke-width': .5 }, g);
+        el('line', { x1: x - 12, y1: y - 8.3, x2: x + 12, y2: y - 8.3, stroke: '#8a949c', 'stroke-width': .5, opacity: .7 }, g);
+        K.tornillo(g, x - 8, y - 3.5, 1.7, 'allen');
+        K.tornillo(g, x + 8, y - 3.5, 1.7, 'allen');
+        // tuerca de bloqueo moleteada
+        const yt = y + 7.5;
+        el('rect', { x: x - 6.5, y: yt, width: 13, height: 4.6, rx: 1.2, fill: 'url(#gPomo)', stroke: '#0a0c0e', 'stroke-width': .4 }, g);
+        el('rect', { x: x - 6.5, y: yt, width: 13, height: 4.6, rx: 1.2, fill: 'url(#pMoleteado)' }, g);
+        // rótula y taco de goma
+        el('ellipse', { cx: x, cy: yf - 6.2, rx: 3.4, ry: 2.2, fill: 'url(#gTornillo)', stroke: '#47515a', 'stroke-width': .35 }, g);
+        el('path', { d: `M${x - 10} ${yf} Q${x - 10} ${yf - 4.6} ${x - 6} ${yf - 5} H${x + 6} Q${x + 10} ${yf - 4.6} ${x + 10} ${yf} Z`, fill: 'url(#gGomaV)', stroke: '#06080a', 'stroke-width': .45 }, g);
+        el('path', { d: `M${x - 7} ${yf - 4.2} H${x + 5}`, stroke: '#6c757d', 'stroke-width': .6, opacity: .7, 'stroke-linecap': 'round' }, g);
         return g;
     };
 
-    // ── Taco de madera con su altura rotulada ──────────────────
-    K.taco = function (p, cx, alto, rotulo, sub) {
-        const g = K.g(p, { filter: 'url(#fMuro)' }), w = 92, x = cx - w / 2, y = APOYO - alto;
-        el('rect', { x, y, width: w, height: alto, rx: 2, fill: 'url(#gMadera)', stroke: '#7d5730', 'stroke-width': .8 }, g);
-        for (let k = 0; k < 5; k++) el('path', { d: `M${x + 2} ${y + 5 + k * alto / 5.3} q${w / 3} ${-2 + k % 2 * 3} ${w / 1.6} 1 t${w / 2.8} -1`, fill: 'none', stroke: '#9b6d3c', 'stroke-width': .7, opacity: .45 }, g);
-        el('line', { x1: x + 2, y1: y + 1, x2: x + w - 2, y2: y + 1, stroke: '#fff3dc', 'stroke-width': 1.2, opacity: .8 }, g);
-        // etiqueta pegada
-        const ew = Math.max(30, rotulo.length * 10 + 14), ex = cx - ew / 2, ey = y + alto / 2 - 12;
-        el('rect', { x: ex, y: ey, width: ew, height: 24, rx: 2, fill: '#fffdf6', stroke: '#c9bda1', 'stroke-width': .7 }, g);
-        txt(g, cx, ey + 18, rotulo, { 'font-size': 17, 'font-weight': 800, fill: '#14202b', 'text-anchor': 'middle' });
+    // ── Taco de madera de haya con su etiqueta ─────────────────
+    K.taco = function (p, cx, alto, rotulo) {
+        const g = K.g(p), w = 96, x = cx - w / 2, y = APOYO - alto;
+        // sombra de contacto y sombra sobre la pared
+        el('rect', { x: x + 6, y: y + 7, width: w, height: alto - 4, rx: 2, fill: '#1c2b38', opacity: .16, filter: 'url(#fS2)' }, g);
+        el('ellipse', { cx, cy: APOYO, rx: w / 2 + 4, ry: 2.2, fill: '#1c2b38', opacity: .35, filter: 'url(#fS2)' }, g);
+        el('rect', { x, y, width: w, height: alto, rx: 1.6, fill: 'url(#gHaya2)', stroke: '#8a5f33', 'stroke-width': .6 }, g);
+        // veta: líneas largas onduladas y radios cortos de la haya (siempre iguales)
+        let sem = 7;
+        const azar = () => (sem = (sem * 9301 + 49297) % 233280) / 233280;
+        const nV = Math.max(4, Math.round(alto / 3.2));
+        for (let k = 0; k < nV; k++) {
+            const yy = y + 2.2 + (k + .3 + azar() * .5) * (alto - 4) / nV, a1 = (azar() - .5) * 3, a2 = (azar() - .5) * 3;
+            el('path', { d: `M${x + .8} ${yy.toFixed(1)} C${x + w * .3} ${(yy + a1).toFixed(1)} ${x + w * .62} ${(yy + a2).toFixed(1)} ${x + w - .8} ${(yy + a1 * .4).toFixed(1)}`, fill: 'none', stroke: azar() < .3 ? '#8f5e2c' : '#b07c44', 'stroke-width': (.35 + azar() * .55).toFixed(2), opacity: (.22 + azar() * .3).toFixed(2) }, g);
+        }
+        for (let k = 0; k < Math.round(w * alto / 160); k++) {
+            const xx = x + 3 + azar() * (w - 6), yy = y + 2 + azar() * (alto - 4);
+            el('line', { x1: xx.toFixed(1), y1: yy.toFixed(1), x2: (xx + 1.2 + azar() * 1.5).toFixed(1), y2: (yy + .2).toFixed(1), stroke: '#8a5427', 'stroke-width': .6, opacity: .35 }, g);
+        }
+        el('rect', { x, y, width: w, height: alto, rx: 1.6, fill: 'url(#gHayaL)' }, g);
+        // chaflán de arriba con la luz
+        el('line', { x1: x + 1.5, y1: y + .8, x2: x + w - 1.5, y2: y + .8, stroke: '#fff4de', 'stroke-width': 1.2 }, g);
+        el('line', { x1: x + 1.5, y1: y + 2, x2: x + w - 1.5, y2: y + 2, stroke: '#a7763f', 'stroke-width': .5, opacity: .45 }, g);
+        // etiqueta adhesiva, algo torcida
+        const eh = Math.min(22, alto - 6), fs = eh >= 18 ? 16 : 13;
+        if (eh >= 12) {
+            const ew = Math.max(26, rotulo.length * 10 + 12), ey = y + (alto - eh) / 2;
+            const e = K.g(g, { transform: `rotate(-2.2 ${cx} ${ey + eh / 2})` });
+            el('rect', { x: cx - ew / 2 + .8, y: ey + 1.1, width: ew, height: eh, rx: 2, fill: '#3b2a14', opacity: .22 }, e);
+            el('rect', { x: cx - ew / 2, y: ey, width: ew, height: eh, rx: 2, fill: '#fbf9f2', stroke: '#d8cfba', 'stroke-width': .5 }, e);
+            el('path', { d: `M${cx + ew / 2 - 5} ${ey} L${cx + ew / 2} ${ey + 5} V${ey + 2} Q${cx + ew / 2} ${ey} ${cx + ew / 2 - 2} ${ey} Z`, fill: '#e4dcc7' }, e);
+            txt(e, cx, ey + eh / 2 + fs * .36, rotulo, { 'font-size': fs, 'font-weight': 800, fill: '#18222c', 'text-anchor': 'middle' });
+        }
         return g;
     };
 
-    // ── Carrito de aluminio azul con bandera de 10 mm ──────────
+    // ── Carrito de dinámica con bandera de 10 mm ───────────────
     // (0, 0): trasera del carrito, a la altura del riel. Largo 160 mm.
+    // Chasis de plástico negro con las ruedas en sus pasos, tapa de aluminio
+    // anodizado, portabanderas con tornillo de apriete e índice de metacrilato.
     K.CARRO = { largo: 160 * S, bandera: [80 * S, 90 * S], alto: 40 * S };
     K.carrito = function (p, o) {
         o = o || {};
-        const g = K.g(p), L = K.CARRO.largo, yb = -12 * S - 4, yt = -K.CARRO.alto - 14;
-        // sombra sobre la pared
-        el('rect', { x: 8, y: yt + 9, width: L, height: yb - yt, rx: 6, fill: '#1c2b38', opacity: .16, filter: 'url(#fS2)' }, g);
-        // pesas ranuradas en sus vástagos
+        const g = K.g(p), L = K.CARRO.largo, yt = -K.CARRO.alto - 14, yc = -30, yb = -6, R = 12 * S;
+        const ruedas = [25 * S, L - 25 * S];
+        // sombra sobre la pared y sombra de contacto en el riel
+        el('rect', { x: 7, y: yt + 9, width: L, height: -yt - 4, rx: 6, fill: '#1c2b38', opacity: .17, filter: 'url(#fS2)' }, g);
+        ruedas.forEach(x => el('ellipse', { cx: x + 1, cy: .2, rx: 6, ry: 1.1, fill: '#0b0e11', opacity: .45 }, g));
+        // vástagos y pesas ranuradas
         const pesas = o.pesas || 0;
         [24, L - 24].forEach((px, i) => {
-            el('rect', { x: px - 1.6, y: yt - 20, width: 3.2, height: 20, fill: 'url(#gCromo)', stroke: '#5f6b75', 'stroke-width': .4 }, g);
+            el('rect', { x: px - 1.5, y: yt - 20, width: 3, height: 20, fill: 'url(#gCromo)', stroke: '#5f6b75', 'stroke-width': .35 }, g);
+            el('ellipse', { cx: px, cy: yt - 20, rx: 1.5, ry: .8, fill: '#eef2f4', stroke: '#6b7680', 'stroke-width': .3 }, g);
             if (pesas > i) K.pesa(g, px, yt);
+            el('rect', { x: px - 3.2, y: yt - 2.2, width: 6.4, height: 2.4, rx: .5, fill: 'url(#gAluH)', stroke: '#56616b', 'stroke-width': .3 }, g);
         });
-        // bandera
+        // bandera: chapa negra mate metida en su portabanderas
         const b0 = K.CARRO.bandera[0], b1 = K.CARRO.bandera[1], hb = 36 * S;
-        el('rect', { x: b0 - 3, y: yt - 3, width: b1 - b0 + 6, height: 4, rx: 1, fill: 'url(#gAluH)', stroke: '#55616b', 'stroke-width': .4 }, g);
-        el('rect', { x: b0, y: yt - hb, width: b1 - b0, height: hb, fill: 'url(#gBandera)', stroke: '#0b0d0f', 'stroke-width': .5 }, g);
-        el('line', { x1: b0 + 1, y1: yt - hb + 1, x2: b0 + 1, y2: yt - 1, stroke: '#9aa4ad', 'stroke-width': .6 }, g);
-        // cuerpo
-        el('path', { d: `M4 ${yb} Q0 ${yb} 0 ${yb - 4} V${yt + 5} Q0 ${yt} 5 ${yt} H${L - 9} Q${L - 2} ${yt} ${L} ${yt + 7} V${yb - 4} Q${L} ${yb} ${L - 4} ${yb} Z`, fill: 'url(#gAzul)', stroke: '#0e2f52', 'stroke-width': .8 }, g);
-        el('path', { d: `M4 ${yb} Q0 ${yb} 0 ${yb - 4} V${yt + 5} Q0 ${yt} 5 ${yt} H${L - 9} Q${L - 2} ${yt} ${L} ${yt + 7} V${yb - 4} Q${L} ${yb} ${L - 4} ${yb} Z`, fill: 'url(#gAzulH)' }, g);
-        el('path', { d: `M5 ${yt + 1.2} H${L - 9}`, stroke: '#cfe6fb', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, g);
-        // ranura y tornillos del costado
-        el('rect', { x: 10, y: (yt + yb) / 2 - 1.5, width: L - 20, height: 3, rx: 1.5, fill: '#123e69', opacity: .55 }, g);
-        [12, L - 12].forEach(x => { el('circle', { cx: x, cy: yt + 6, r: 1.6, fill: 'url(#gBuje)', stroke: '#183a5e', 'stroke-width': .4 }, g); });
-        if (o.rotulo) txt(g, L / 2 + 22, yb - 5, o.rotulo, { 'font-size': 9, 'font-weight': 700, fill: '#e6f1fb', 'text-anchor': 'middle', 'letter-spacing': .4 });
-        // placa de hierro trasera (la sujeta el electroimán)
-        el('rect', { x: -2.6, y: yt + 4, width: 3.2, height: yb - yt - 8, rx: .6, fill: 'url(#gNucleo)', stroke: '#3c454d', 'stroke-width': .5 }, g);
-        // índice rojo: baja desde el borde delantero de la bandera hasta la cinta
-        const yi = K.RIEL - 5;
-        el('rect', { x: b1 - 4.5, y: yb - 2, width: 6, height: yi - yb + 3 + K.RIEL - K.RIEL, fill: '#ffffff', opacity: .38, stroke: '#9fb4c4', 'stroke-width': .4 }, g);
-        el('line', { x1: b1, y1: yb - 1, x2: b1, y2: K.RIEL - 2 - 3 + 2, stroke: '#d0261b', 'stroke-width': 1.1 }, g);
-        // ruedas
-        [18.75, L - 18.75].forEach(x => {
-            const r = 12 * S;
-            el('circle', { cx: x, cy: -r, r, fill: 'url(#gRueda)', stroke: '#06080a', 'stroke-width': .5 }, g);
-            el('circle', { cx: x, cy: -r, r: r * .45, fill: 'url(#gBuje)', stroke: '#47525c', 'stroke-width': .4 }, g);
+        el('rect', { x: b0, y: yt - hb, width: b1 - b0, height: hb - 4, fill: 'url(#gBandera)', stroke: '#06080a', 'stroke-width': .4 }, g);
+        el('line', { x1: b0 + .5, y1: yt - hb + .5, x2: b0 + .5, y2: yt - 5, stroke: '#7d8891', 'stroke-width': .45 }, g);
+        el('line', { x1: b1 - .4, y1: yt - hb + .5, x2: b1 - .4, y2: yt - 5, stroke: '#a9b3bb', 'stroke-width': .45 }, g);
+        el('line', { x1: b0 + .5, y1: yt - hb + .3, x2: b1 - .5, y2: yt - hb + .3, stroke: '#8c979f', 'stroke-width': .4 }, g);
+        el('path', { d: `M${b0 - 6} ${yt} V${yt - 5.5} Q${b0 - 6} ${yt - 7} ${b0 - 4.5} ${yt - 7} H${b1 + 4.5} Q${b1 + 6} ${yt - 7} ${b1 + 6} ${yt - 5.5} V${yt} Z`, fill: 'url(#gAlu)', stroke: '#56616b', 'stroke-width': .45 }, g);
+        el('rect', { x: b0 - 6, y: yt - 7, width: b1 - b0 + 12, height: 7, fill: 'url(#pCepillo)' }, g);
+        el('rect', { x: b0 - .4, y: yt - 7.3, width: b1 - b0 + .8, height: 1.4, fill: '#20262b' }, g);
+        el('rect', { x: b1 + 6, y: yt - 5.6, width: 4.2, height: 4, rx: 1.2, fill: 'url(#gPomo)', stroke: '#0a0c0e', 'stroke-width': .35 }, g);
+        el('rect', { x: b1 + 6, y: yt - 5.6, width: 4.2, height: 4, rx: 1.2, fill: 'url(#pMoleteado)' }, g);
+        // fondo oscuro de los pasos de rueda
+        ruedas.forEach(x => el('path', { d: `M${x - R - 2.4} ${yb} A${R + 2.4} ${R + 2.4} 0 0 1 ${x + R + 2.4} ${yb} Z`, fill: '#07090b' }, g));
+        // ruedas: neumático de goma, llanta de plástico gris y eje
+        ruedas.forEach(x => {
+            el('circle', { cx: x, cy: -R, r: R, fill: 'url(#gNeum)', stroke: '#050607', 'stroke-width': .45 }, g);
+            el('circle', { cx: x, cy: -R, r: R - 1.6, fill: 'none', stroke: '#3c4349', 'stroke-width': .5 }, g);
+            el('circle', { cx: x, cy: -R, r: R * .62, fill: 'url(#gLlanta)', stroke: '#59646e', 'stroke-width': .4 }, g);
+            for (let k = 0; k < 5; k++) {
+                const a = k * 2 * Math.PI / 5 - .3;
+                el('circle', { cx: (x + Math.cos(a) * R * .4).toFixed(2), cy: (-R + Math.sin(a) * R * .4).toFixed(2), r: .9, fill: '#6f7a84', opacity: .8 }, g);
+            }
+            el('circle', { cx: x, cy: -R, r: 1.7, fill: 'url(#gTornillo)', stroke: '#3d464e', 'stroke-width': .3 }, g);
+            el('path', { d: `M${x - R * .7} ${-R - R * .55} A${R * .9} ${R * .9} 0 0 1 ${x + R * .1} ${-R - R * .9}`, fill: 'none', stroke: '#fff', 'stroke-width': .6, opacity: .22 }, g);
         });
+        // chasis de plástico negro con los pasos de rueda
+        const [w1, w2] = ruedas, ra = R + 2.4;
+        const chasis = `M5 ${yb} Q0 ${yb} 0 ${yb - 5} V${yc + 3} Q0 ${yc} 3 ${yc} H${L - 3} Q${L} ${yc} ${L} ${yc + 3} V${yb - 5} Q${L} ${yb} ${L - 5} ${yb}` +
+            ` H${w2 + ra} A${ra} ${ra} 0 0 0 ${w2 - ra} ${yb} H${w1 + ra} A${ra} ${ra} 0 0 0 ${w1 - ra} ${yb} Z`;
+        el('path', { d: chasis, fill: 'url(#gChasis)', stroke: '#050607', 'stroke-width': .6 }, g);
+        el('path', { d: chasis, fill: 'url(#gAzulH)', opacity: .6 }, g);
+        el('line', { x1: 3, y1: yc + 1.2, x2: L - 3, y2: yc + 1.2, stroke: '#6e7880', 'stroke-width': .6, opacity: .8 }, g);
+        // panel rebajado con la etiqueta de la masa
+        const px0 = w1 + ra + 6, px1 = w2 - ra - 6;
+        el('rect', { x: px0, y: yc + 4.5, width: px1 - px0, height: yb - yc - 9, rx: 1.6, fill: '#121518', stroke: '#3a4147', 'stroke-width': .45 }, g);
+        el('line', { x1: px0 + 1.5, y1: yb - 4.2, x2: px1 - 1.5, y2: yb - 4.2, stroke: '#4c555c', 'stroke-width': .45 }, g);
+        if (o.rotulo) {
+            const ew = 34, ex = (px0 + px1) / 2 + 6 - ew / 2, ey = yc + 6.2;
+            el('rect', { x: ex, y: ey, width: ew, height: 10, rx: 1, fill: '#eef1f2', stroke: '#9aa3aa', 'stroke-width': .35 }, g);
+            txt(g, ex + ew / 2, ey + 8, o.rotulo, { 'font-size': 8.5, 'font-weight': 700, fill: '#1b2229', 'text-anchor': 'middle' });
+        }
+        [[6.5, yc + 6], [L - 6.5, yc + 6]].forEach(([x, y]) => K.tornillo(g, x, y, 1.5, 'cruz'));
+        // tapa de aluminio anodizado
+        const tapa = `M2 ${yc} V${yt + 3.5} Q2 ${yt} 5.5 ${yt} H${L - 5.5} Q${L - 2} ${yt} ${L - 2} ${yt + 3.5} V${yc} Z`;
+        el('path', { d: tapa, fill: 'url(#gAnod)', stroke: '#1a2f45', 'stroke-width': .55 }, g);
+        el('path', { d: tapa, fill: 'url(#pCepillo)' }, g);
+        el('path', { d: `M5 ${yt + .7} H${L - 5}`, stroke: '#dbe7f2', 'stroke-width': .9, 'stroke-linecap': 'round', opacity: .9 }, g);
+        el('line', { x1: 2.5, y1: yc - .6, x2: L - 2.5, y2: yc - .6, stroke: '#162638', 'stroke-width': .6, opacity: .8 }, g);
+        [[10, (yt + yc) / 2], [L - 10, (yt + yc) / 2]].forEach(([x, y]) => K.tornillo(g, x, y, 1.6, 'allen'));
+        // placa de hierro trasera (la sujeta el electroimán) y parachoques de goma delantero
+        el('rect', { x: -2.8, y: yt + 5, width: 3.6, height: yb - yt - 12, rx: .8, fill: 'url(#gNucleo)', stroke: '#3c454d', 'stroke-width': .45 }, g);
+        el('circle', { cx: -1, cy: (yt + yb) / 2 - 3, r: .9, fill: '#3c454d' }, g);
+        el('path', { d: `M${L - .5} ${yc - 6} H${L + 2} Q${L + 4.2} ${yc - 6} ${L + 4.2} ${yc - 3.5} V${yb - 9} Q${L + 4.2} ${yb - 6.5} ${L + 2} ${yb - 6.5} H${L - .5} Z`, fill: 'url(#gGomaV)', stroke: '#050607', 'stroke-width': .45 }, g);
+        // índice: plaquita de metacrilato atornillada al chasis con una raya roja grabada
+        const yi = K.RIEL - 5, ip0 = b1 - 5.5, ip1 = b1 + 2.5;
+        el('path', { d: `M${ip0} ${yb - 7} H${ip1} V${yi + 1} Q${ip1} ${yi + 2.5} ${ip1 - 1.5} ${yi + 2.5} H${ip0 + 1.5} Q${ip0} ${yi + 2.5} ${ip0} ${yi + 1} Z`, fill: 'url(#gAcril)', stroke: '#8fb2c4', 'stroke-width': .45 }, g);
+        el('line', { x1: ip0 + .6, y1: yb - 6, x2: ip0 + .6, y2: yi + 1, stroke: '#ffffff', 'stroke-width': .6, opacity: .85 }, g);
+        el('line', { x1: b1, y1: yb + 1, x2: b1, y2: yi + 1.6, stroke: '#d0261b', 'stroke-width': .9 }, g);
+        K.tornillo(g, b1 - 1.6, yb - 3.6, 1.3, 'cruz');
         g._indiceY = yi;
         return g;
     };
@@ -286,46 +427,71 @@
         return g;
     };
 
-    // ── Tope de goma del extremo bajo ──────────────────────────
+    // ── Tope del extremo bajo: escuadra de aluminio con amortiguador de goma ──
     K.tope = function (p, x) {
         const g = K.g(p), y0 = -K.RIEL;
-        el('rect', { x: x + 4, y: y0 - 30, width: 6, height: 30 + K.PERFIL - 4, rx: 1, fill: 'url(#gAlu)', stroke: '#5f6b75', 'stroke-width': .6 }, g);
-        el('rect', { x, y: y0 - 26, width: 5, height: 16, rx: 2.2, fill: 'url(#gGoma)', stroke: '#0c0f11', 'stroke-width': .5 }, g);
-        el('circle', { cx: x + 7, cy: -K.PERFIL / 2, r: 2.4, fill: 'url(#gPomo)' }, g);
+        el('rect', { x: x + 9, y: y0 - 28, width: 4, height: 28 + K.PERFIL, rx: 1, fill: '#1c2b38', opacity: .15, filter: 'url(#fS2)' }, g);
+        el('path', { d: `M${x + 4} ${y0 - 30} Q${x + 4} ${y0 - 32} ${x + 6} ${y0 - 32} H${x + 9} Q${x + 11} ${y0 - 32} ${x + 11} ${y0 - 30} V${-2} H${x + 4} Z`, fill: 'url(#gAlu)', stroke: '#5f6b75', 'stroke-width': .5 }, g);
+        el('rect', { x: x + 4, y: y0 - 32, width: 7, height: 30 + K.RIEL, fill: 'url(#pCepillo)' }, g);
+        el('line', { x1: x + 4.7, y1: y0 - 30, x2: x + 4.7, y2: -3, stroke: '#fff', 'stroke-width': .5, opacity: .8 }, g);
+        // amortiguador: cilindro de goma con su tornillo
+        el('rect', { x: x + .5, y: y0 - 25, width: 4, height: 14, rx: 1.2, fill: 'url(#gGomaV)', stroke: '#050607', 'stroke-width': .45 }, g);
+        el('rect', { x: x - 1.8, y: y0 - 23.5, width: 3.2, height: 11, rx: 1.6, fill: 'url(#gGomaV)', stroke: '#050607', 'stroke-width': .45 }, g);
+        el('line', { x1: x - 1, y1: y0 - 22, x2: x - 1, y2: y0 - 14, stroke: '#6a737a', 'stroke-width': .45, opacity: .7 }, g);
+        K.tornillo(g, x + 7.5, -K.PERFIL / 2 + 1, 1.6, 'allen');
+        K.tornillo(g, x + 7.5, y0 - 8, 1.4, 'allen');
         return g;
     };
 
-    // ── Fotopuerta en horquilla: (0, 0) = el haz sobre la cara de abajo del perfil ──
-    // yHaz: altura del haz (negativa). Se ve el brazo delantero; el carrito pasa por detrás.
+    // ── Fotopuerta de horquilla: (0, 0) = el haz sobre la cara de abajo del perfil ──
+    // Horquilla de plástico negro en U invertida: el carrito pasa entre los dos brazos.
+    // Se ve el brazo delantero, sujeto a un carro que se aprieta en la ranura de arriba
+    // del perfil; la ventanita de metacrilato con la raya roja marca dónde está el haz.
+    K.FOTO_W = 30;
     K.fotopuerta = function (p, yHaz) {
-        const g = K.g(p), w = 34 * S, top = yHaz - 52, bot = -K.RIEL - 3;
+        const g = K.g(p), w = K.FOTO_W, top = yHaz - 52, bot = -K.RIEL - 5, E = K.ESC;
         // sombra sobre la pared
-        el('rect', { x: -w / 2 + 7, y: top + 9, width: w + 4, height: bot - top + 30, rx: 4, fill: '#1c2b38', opacity: .17, filter: 'url(#fS2)' }, g);
-        // brazo de atrás: asoma por encima y por los lados del delantero
-        el('rect', { x: -w / 2 - 2, y: top - 7, width: w + 4, height: 14, rx: 4, fill: '#23292f', stroke: '#101316', 'stroke-width': .6 }, g);
-        // escuadra de sujeción: baja por delante de la cinta (metacrilato con el índice del haz) hasta el pomo de abajo
-        el('rect', { x: -7, y: bot - 2, width: 14, height: K.PERFIL + 8, rx: 1.6, fill: '#d9ecf5', opacity: .32, stroke: '#7fa3b8', 'stroke-width': .6 }, g);
-        el('line', { x1: -5.5, y1: bot - 1, x2: -5.5, y2: 4, stroke: '#fff', 'stroke-width': .8, opacity: .8 }, g);
-        el('line', { x1: 0, y1: bot, x2: 0, y2: 3, stroke: '#d0261b', 'stroke-width': 1 }, g);
-        el('rect', { x: -8, y: 3, width: 16, height: 4, rx: 1, fill: 'url(#gAluH)', stroke: '#5f6b75', 'stroke-width': .5 }, g);
-        el('rect', { x: -6, y: 7, width: 12, height: 8, rx: 2.5, fill: 'url(#gPomo)' }, g);
-        for (let k = -4; k <= 4; k += 2) el('line', { x1: k, y1: 8, x2: k, y2: 14, stroke: '#0b0e11', 'stroke-width': .6, opacity: .6 }, g);
-        // brazo delantero de la horquilla
-        const cuerpo = `M${-w / 2} ${bot} V${top + 6} Q${-w / 2} ${top} ${-w / 2 + 6} ${top} H${w / 2 - 6} Q${w / 2} ${top} ${w / 2} ${top + 6} V${bot} Q${w / 2} ${bot + 3} ${w / 2 - 3} ${bot + 3} H${-w / 2 + 3} Q${-w / 2} ${bot + 3} ${-w / 2} ${bot} Z`;
-        el('path', { d: cuerpo, fill: 'url(#gFoto)', stroke: '#14181c', 'stroke-width': .7 }, g);
-        el('path', { d: `M${-w / 2 + 4} ${top + 1.3} H${w / 2 - 4}`, stroke: '#a7b2bb', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, g);
-        el('path', { d: `M${-w / 2 + 1.4} ${top + 7} V${bot - 2}`, stroke: '#8d99a3', 'stroke-width': .9, opacity: .8 }, g);
-        // etiqueta y ranuras
-        el('rect', { x: -w / 2 + 3.5, y: top + 20, width: w - 7, height: 20, rx: 1.5, fill: '#e9eef1', stroke: '#9aa6b0', 'stroke-width': .5 }, g);
-        txt(g, 0, top + 34, 'IR', { 'font-size': 10, 'font-weight': 800, fill: '#22303b', 'text-anchor': 'middle', 'letter-spacing': .5 });
-        for (let k = 0; k < 3; k++) el('rect', { x: -w / 2 + 5, y: bot - 14 + k * 4, width: w - 10, height: 1.6, rx: .8, fill: '#15191d', opacity: .7 }, g);
-        // ventana del emisor infrarrojo, a la altura del haz
-        el('rect', { x: -6, y: yHaz - 6, width: 12, height: 12, rx: 2.4, fill: '#1a0f12', stroke: '#06080a', 'stroke-width': .6 }, g);
-        el('circle', { cx: 0, cy: yHaz, r: 3, fill: '#5b1a22' }, g);
-        el('circle', { cx: -1, cy: yHaz - 1, r: 1, fill: '#d98a93', opacity: .7 }, g);
-        // piloto: se enciende cuando algo corta el haz
-        el('circle', { cx: 0, cy: top + 11, r: 3.4, fill: '#3a0d0a', stroke: '#14181c', 'stroke-width': .5 }, g);
-        g._led = el('circle', { cx: 0, cy: top + 11, r: 8, fill: 'url(#gLedOn)', opacity: 0 }, g);
+        el('rect', { x: -w / 2 + 7, y: top + 9, width: w + 2, height: -top - 8, rx: 5, fill: '#1c2b38', opacity: .18, filter: 'url(#fS2)' }, g);
+        // funda del cable (manguito de goma) arriba
+        el('path', { d: `M-3.6 ${top} L-2.3 ${top - 7} H2.3 L3.6 ${top} Z`, fill: 'url(#gGomaV)', stroke: '#050607', 'stroke-width': .4 }, g);
+        for (let k = 1; k < 4; k++) el('line', { x1: -3.3 + k * .3, y1: top - k * 1.7, x2: 3.3 - k * .3, y2: top - k * 1.7, stroke: '#4b535a', 'stroke-width': .4 }, g);
+        // brazo delantero: plástico negro mate con el canto redondeado
+        const cuerpo = `M${-w / 2} ${bot} V${top + 6} Q${-w / 2} ${top} ${-w / 2 + 6} ${top} H${w / 2 - 6} Q${w / 2} ${top} ${w / 2} ${top + 6} V${bot} Z`;
+        el('path', { d: cuerpo, fill: 'url(#gNegroH)', stroke: '#07090b', 'stroke-width': .6 }, g);
+        el('path', { d: `M${-w / 2 + 5} ${top + .8} H${w / 2 - 5}`, stroke: '#8f99a2', 'stroke-width': .8, 'stroke-linecap': 'round', opacity: .9 }, g);
+        // reborde del moldeado
+        el('rect', { x: -w / 2 + 2.4, y: top + 2.4, width: w - 4.8, height: bot - top - 4, rx: 4, fill: 'none', stroke: '#0b0e10', 'stroke-width': .6, opacity: .8 }, g);
+        el('rect', { x: -w / 2 + 2.9, y: top + 2.9, width: w - 4.8, height: bot - top - 4, rx: 4, fill: 'none', stroke: '#5c656d', 'stroke-width': .35, opacity: .55 }, g);
+        // piloto en su aro cromado: se enciende cuando algo corta el haz
+        const yl = top + 9;
+        el('circle', { cx: 0, cy: yl, r: 3.6, fill: 'url(#gTornillo)', stroke: '#2e353b', 'stroke-width': .35 }, g);
+        el('circle', { cx: 0, cy: yl, r: 2.4, fill: '#4a0f0b', stroke: '#1b0705', 'stroke-width': .3 }, g);
+        el('circle', { cx: -.7, cy: yl - .8, r: .8, fill: '#ff9d8f', opacity: .55 }, g);
+        g._led = el('circle', { cx: 0, cy: yl, r: 8, fill: 'url(#gLedOn)', opacity: 0 }, g);
+        // etiqueta plateada con el pictograma del haz
+        const ey = top + 17, eh = 15;
+        el('rect', { x: -w / 2 + 4.5, y: ey, width: w - 9, height: eh, rx: 1.2, fill: 'url(#gAlu)', stroke: '#6d7882', 'stroke-width': .35 }, g);
+        el('rect', { x: -w / 2 + 4.5, y: ey, width: w - 9, height: eh, rx: 1.2, fill: 'url(#pCepillo)' }, g);
+        el('rect', { x: -w / 2 + 6, y: ey + 2, width: 3.6, height: 5.4, rx: .5, fill: '#1c2227' }, g);
+        el('path', { d: `M${-w / 2 + 10.4} ${ey + 4.7} H${w / 2 - 10.4}`, stroke: '#c9261b', 'stroke-width': .9, 'stroke-dasharray': '1.4 1' }, g);
+        el('rect', { x: w / 2 - 9.6, y: ey + 2, width: 3.6, height: 5.4, rx: .5, fill: '#1c2227' }, g);
+        el('path', { d: `M${-w / 2 + 6} ${ey + 10} H${w / 2 - 6} M${-w / 2 + 6} ${ey + 12.2} H${w / 2 - 12}`, stroke: '#2f373e', 'stroke-width': .7, opacity: .7 }, g);
+        // marcas de la altura del haz en los dos cantos
+        el('path', { d: `M${-w / 2} ${yHaz - 2.2} L${-w / 2 + 3.2} ${yHaz} L${-w / 2} ${yHaz + 2.2} Z M${w / 2} ${yHaz - 2.2} L${w / 2 - 3.2} ${yHaz} L${w / 2} ${yHaz + 2.2} Z`, fill: '#e9edf0' }, g);
+        el('line', { x1: -w / 2 + 4, y1: yHaz, x2: w / 2 - 4, y2: yHaz, stroke: '#aab4bc', 'stroke-width': .45, opacity: .55 }, g);
+        // tornillos de la carcasa
+        [[-w / 2 + 5, bot - 8], [w / 2 - 5, bot - 8]].forEach(([x, y]) => K.tornillo(g, x, y, 1.4, 'cruz'));
+        // carro de sujeción: bloque de aluminio negro que abraza el canto del perfil
+        const cy0 = -K.RIEL - 6, cy1 = E.r1[1] + .8;
+        el('path', { d: `M${-w / 2 - 5} ${cy1} V${cy0 + 2} Q${-w / 2 - 5} ${cy0} ${-w / 2 - 3} ${cy0} H${w / 2 + 3} Q${w / 2 + 5} ${cy0} ${w / 2 + 5} ${cy0 + 2} V${cy1} Z`, fill: 'url(#gNegro)', stroke: '#07090b', 'stroke-width': .5 }, g);
+        el('line', { x1: -w / 2 - 4, y1: cy0 + .6, x2: w / 2 + 4, y2: cy0 + .6, stroke: '#9aa4ac', 'stroke-width': .5, opacity: .8 }, g);
+        // ventanita de metacrilato con la raya roja del haz, sobre la escala
+        const vb = E.bot + .2;
+        el('rect', { x: -6.5, y: cy1 - .5, width: 13, height: vb - cy1 + .5, rx: 1, fill: 'url(#gAcril)', stroke: '#86a9bb', 'stroke-width': .45 }, g);
+        el('line', { x1: -5.8, y1: cy1, x2: -5.8, y2: vb - .6, stroke: '#ffffff', 'stroke-width': .6, opacity: .85 }, g);
+        el('line', { x1: 0, y1: cy1, x2: 0, y2: vb, stroke: '#d0261b', 'stroke-width': .9 }, g);
+        // pomo de apriete, de frente
+        K.pomoFrente(g, w / 2 + 9.5, (cy0 + cy1) / 2 + 1.5, 5.2);
         g._cable = { x: 0, y: top - 7 };
         return g;
     };

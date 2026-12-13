@@ -4,12 +4,12 @@
 //  Escala única: 0,75 px = 1 mm, vista frontal, luz arriba a la
 //  izquierda, encimera en y = 620. El carril, el carrito y la
 //  fotopuerta se dibujan en las coordenadas del carril (x en mm
-//  de la cinta · 0,75) y el banco los gira el ángulo de la rampa.
+//  de la escala · 0,75) y el banco los gira el ángulo de la rampa.
 // ============================================================
 
 const K = window.KIT;
 const W = K.W, H = K.H, APOYO = K.APOYO, S = K.S;
-const R_INI = -30, R_FIN = 1120;          // extremos del perfil (mm de la cinta)
+const R_INI = -30, R_FIN = 1120;          // extremos del perfil (mm de la escala)
 const R_PATA1 = 50, R_PATA2 = 1050;       // apoyos: 100,0 cm entre ellos
 const PATA = 27;                          // px de pata bajo el perfil
 const XP = 850;                           // la pata baja, en la encimera
@@ -44,13 +44,13 @@ function zona(g, x, y, w, h) { return K.el('rect', { x, y, width: w, height: h, 
 const sen = () => E.rampa.h / 1000;
 const cosT = () => Math.sqrt(1 - sen() * sen());
 const yP = () => APOYO - PATA;            // cara de abajo del perfil sobre la pata baja
-const lx = r => (r - R_PATA2) * S;        // x local de una lectura de la cinta
-// Punto del banco que corresponde a (r mm de la cinta, y px local)
+const lx = r => (r - R_PATA2) * S;        // x local de una lectura de la escala
+// Punto del banco que corresponde a (r mm de la escala, y px local)
 function mundo(r, y) {
     const s = sen(), c = cosT(), x = lx(r);
     return { x: XP + x * c - y * s, y: yP() + x * s + y * c };
 }
-// Lectura de la cinta que queda bajo un punto del banco
+// Lectura de la escala que queda bajo un punto del banco
 function rDeMundo(x, y) {
     const s = sen(), c = cosT(), dx = x - XP, dy = y - yP();
     return R_PATA2 + (dx * c + dy * s) / S;
@@ -110,7 +110,7 @@ function dibujarBanco() {
     capa.puertaG = K.g(capa.puerta);
     interactivo(capa.puerta, T('Fotopuerta. Flechas: moverla por el carril.'), 'slider');
     capa.lupaG = K.g(capa.lupaMano);
-    interactivo(capa.lupaMano, T('Lupa. Flechas: moverla sobre la cinta.'), 'slider');
+    interactivo(capa.lupaMano, T('Lupa. Flechas: moverla sobre la escala.'), 'slider');
     K.lupaMano(capa.lupaG);
     zona(capa.lupaG, -20, -20, 56, 64);
     marcoFoco(capa.lupaG, -20, -20, 56, 64, 14);
@@ -178,8 +178,8 @@ const cortaHaz = rb => rb + FRENTE >= E.gate && rb + FRENTE - BANDERA <= E.gate;
 function renderPuerta() {
     vaciar(capa.puertaG);
     capa.fotoG = K.fotopuerta(capa.puertaG, Y_HAZ);
-    zona(capa.puertaG, -18, Y_HAZ - 62, 36, 130);
-    marcoFoco(capa.puertaG, -18, Y_HAZ - 62, 36, 130, 6);
+    zona(capa.puertaG, -22, Y_HAZ - 62, 54, 130);
+    marcoFoco(capa.puertaG, -22, Y_HAZ - 62, 54, 130, 6);
     moverPuerta();
 }
 function moverPuerta() {
@@ -219,36 +219,45 @@ function renderLupa() {
     capa.lupaMano.setAttribute('aria-valuetext', i18n.t('Lupa sobre {v} cm', { v: i18n.num(E.lupa / 10, 1) }));
 }
 
-// ── Vista ampliada ×6 de la cinta alrededor de la lupa ─────
+// ── Vista ampliada ×6 de la escala alrededor de la lupa ─────
 function vistaCinta(c, _x, _y, R) {
-    const z = LUPA.z * S, el = K.el, v0 = E.lupa;      // px de la vista por mm
-    const X = r => (r - v0) * z, Y = y => (y + K.PERFIL / 2) * LUPA.z;
-    // pared, perfil y cinta
+    const z = LUPA.z * S, el = K.el, v0 = E.lupa, Z = LUPA.z, Es = K.ESC;      // px de la vista por mm
+    const X = r => (r - v0) * z, Y = y => (y + K.PERFIL / 2) * Z;
+    // perfil, ranuras y lámina de la escala
     el('rect', { x: -R, y: Y(-K.PERFIL - 3), width: 2 * R, height: 2 * R, fill: 'url(#gPerfil)' }, c);
-    el('rect', { x: -R, y: Y(-K.PERFIL - 3), width: 2 * R, height: 3 * LUPA.z, fill: 'url(#gAluH)' }, c);
-    const ct = Y(-K.PERFIL + 3.2), cb = Y(-3.4);
-    el('rect', { x: -R, y: ct, width: 2 * R, height: cb - ct, fill: 'url(#gCinta)' }, c);
+    el('rect', { x: -R, y: Y(-K.PERFIL - 3), width: 2 * R, height: 3 * Z, fill: 'url(#gAluH)' }, c);
+    el('rect', { x: -R, y: Y(-K.PERFIL), width: 2 * R, height: K.PERFIL * Z, fill: 'url(#pCepillo)', transform: 'scale(1)' }, c);
+    [Es.r1, Es.r2].forEach(q => {
+        el('rect', { x: -R, y: Y(q[0]), width: 2 * R, height: (q[1] - q[0]) * Z, fill: 'url(#gRanura)' }, c);
+        el('line', { x1: -R, y1: Y(q[1]) + 1, x2: R, y2: Y(q[1]) + 1, stroke: '#fff', 'stroke-width': 2, opacity: .85 }, c);
+    });
+    const ct = Y(Es.top), cb = Y(Es.bot);
+    el('rect', { x: -R, y: Y(Es.top - .6), width: 2 * R, height: Y(Es.bot + .4) - Y(Es.top - .6), fill: 'url(#gEscala)' }, c);
+    el('line', { x1: -R, y1: ct, x2: R, y2: ct, stroke: '#1d2125', 'stroke-width': 1.4 }, c);
     el('rect', { x: -R, y: Y(0), width: 2 * R, height: R, fill: '#dde4e8' }, c);
     for (let v = Math.floor(v0 - R / z) - 1; v <= Math.ceil(v0 + R / z) + 1; v++) {
-        if (v < 0 || v > 1100) continue;
-        const x = X(v), len = v % 10 === 0 ? 26 : v % 5 === 0 ? 18 : 11;
-        el('line', { x1: x, y1: ct, x2: x, y2: ct + len, stroke: '#1a1d1f', 'stroke-width': v % 10 === 0 ? 2.4 : 1.4 }, c);
-        if (v % 10 === 0) K.txt(c, x, cb - 8, String(v / 10), { 'font-size': 26, 'font-weight': 700, fill: '#1a1d1f', 'text-anchor': 'middle', 'letter-spacing': -1 });
+        if (v < 0 || v > 1085) continue;
+        const x = X(v), len = (v % 10 === 0 ? 5.2 : v % 5 === 0 ? 3.6 : 2.4) * Z;
+        el('line', { x1: x, y1: ct, x2: x, y2: ct + len, stroke: '#15181b', 'stroke-width': v % 10 === 0 ? 2.6 : v % 5 === 0 ? 1.9 : 1.4 }, c);
+        if (v % 10 === 0) K.txt(c, x, cb - 7, String(v / 10), { 'font-size': 26, 'font-weight': 600, fill: '#14171a', 'text-anchor': 'middle', 'letter-spacing': -1 });
     }
-    // índice rojo del carrito (borde delantero de la bandera)
+    // índice del carrito (borde delantero de la bandera): plaquita de metacrilato con raya roja
     const ri = E.c.r + FRENTE;
-    if (Math.abs(ri - v0) * z < R + 20) {
-        const x = X(ri), yb = Y(-K.RIEL - 13 * 1);
-        el('rect', { x: x - 4.5 * LUPA.z, y: Y(-K.RIEL - 15), width: 6 * LUPA.z, height: Y(-5) - Y(-K.RIEL - 15), fill: '#ffffff', opacity: .38, stroke: '#9fb4c4', 'stroke-width': 1.5 }, c);
-        if (Y(-K.RIEL - 13) > -R) el('rect', { x: X(E.c.r), y: -R, width: LARGO_C * z, height: Y(-K.RIEL - 13) + R, fill: 'url(#gAzul)' }, c);
-        el('line', { x1: x, y1: yb, x2: x, y2: Y(-5), stroke: '#d0261b', 'stroke-width': 2.6 }, c);
+    if (Math.abs(ri - v0) * z < R + 40) {
+        const x = X(ri), yb = -K.RIEL - 6, ytop = Y(yb - 7), ybot = Y(-5 + 1);
+        if (Y(yb) > -R) {
+            el('rect', { x: X(E.c.r), y: -R, width: LARGO_C * z, height: Y(yb) + R, fill: 'url(#gChasis)' }, c);
+            [25, LARGO_C - 25].forEach(m => el('circle', { cx: X(E.c.r + m), cy: Y(-K.RIEL - 12 * S), r: 12 * z, fill: 'url(#gNeum)' }, c));
+        }
+        el('rect', { x: x - 5.5 / S * z, y: ytop, width: 8 / S * z, height: ybot - ytop, rx: 6, fill: 'url(#gAcril)', stroke: '#8fb2c4', 'stroke-width': 1.5 }, c);
+        el('line', { x1: x, y1: Y(yb + 1), x2: x, y2: ybot - 3, stroke: '#d0261b', 'stroke-width': 2.4 }, c);
     }
-    // índice de la fotopuerta (el haz)
-    if (Math.abs(E.gate - v0) * z < R + 40) {
-        const x = X(E.gate);
-        el('rect', { x: x - 5 * LUPA.z / S * S, y: Y(-K.RIEL - 6), width: 10 * LUPA.z, height: Y(2) - Y(-K.RIEL - 6), fill: '#d9ecf5', opacity: .35, stroke: '#7fa3b8', 'stroke-width': 1.5 }, c);
-        el('line', { x1: x, y1: Y(-K.RIEL - 4), x2: x, y2: Y(2), stroke: '#d0261b', 'stroke-width': 2.4 }, c);
-        if (Y(-K.RIEL - 3) > -R) el('rect', { x: x - 17 * LUPA.z * S, y: -R, width: 34 * LUPA.z * S, height: Y(-K.RIEL - 3) + R, fill: 'url(#gFoto)' }, c);
+    // índice de la fotopuerta (el haz): ventanita bajo el carro de sujeción
+    if (Math.abs(E.gate - v0) * z < R + 60) {
+        const x = X(E.gate), w = K.FOTO_W, cy1 = Es.r1[1] + .8;
+        el('rect', { x: x - (w / 2 + 5) / S * z, y: -R, width: (w + 10) / S * z, height: Y(cy1) + R, fill: 'url(#gNegro)' }, c);
+        el('rect', { x: x - 6.5 / S * z, y: Y(cy1 - .5), width: 13 / S * z, height: Y(Es.bot + .2) - Y(cy1 - .5), rx: 4, fill: 'url(#gAcril)', stroke: '#86a9bb', 'stroke-width': 1.5 }, c);
+        el('line', { x1: x, y1: Y(cy1), x2: x, y2: Y(Es.bot + .2), stroke: '#d0261b', 'stroke-width': 2.4 }, c);
     }
 }
 function renderVista() {

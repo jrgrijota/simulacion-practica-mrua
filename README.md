@@ -12,7 +12,7 @@ está en español.
 
 - **Fotos cada 0,1 s** de la última bajada (como una foto estroboscópica): en cada décima recorre más que en la
   anterior, y siempre un poco más.
-- La **vista ampliada ×6** de la cinta: el borde de la bandera a milímetros del haz.
+- La **vista ampliada ×6** de la escala: el borde de la bandera a milímetros del haz.
 - El **piloto** de la fotopuerta, que se enciende mientras la bandera tapa el haz infrarrojo.
 - La **tira del contador**: *t* hasta que la bandera corta el haz y Δ*t* mientras lo tapa.
 

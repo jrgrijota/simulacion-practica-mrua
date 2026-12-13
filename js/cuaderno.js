@@ -70,7 +70,7 @@ function leerNumero(texto) {
     const num = m[1].replace(',', '.');
     return { x: parseFloat(num), dec: num.includes('.') ? num.split('.')[1].length : 0 };
 }
-function unidad(texto) { return String(texto || '').toLowerCase().replace(/[\s·*.×()]/g, '').replace(/−/g, '-').replace('²', '2').replace('^', '').replace('metros', 'm').replace('metro', 'm'); }
+function unidad(texto) { return String(texto || '').toLowerCase().replace(/[\s·*.×()]/g, '').replace(/−/g, '-').replace('²', '2').replace('^', '').replace(/metros|metro|metres|metre|meters|meter/, 'm'); }
 const U_A = ['m/s2', 'ms-2', 'm/s/s'];
 const n1 = v => i18n.num(v, 1), n2 = v => i18n.num(v, 2), n3 = v => i18n.num(v, 3), n4 = v => i18n.num(v, 4);
 const ms = v => i18n.num(v * 1000, 1);

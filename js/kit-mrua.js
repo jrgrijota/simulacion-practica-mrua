@@ -516,7 +516,7 @@
         el('path', { d: `M${x + 9} ${y + 1.6} H${x + w - 9}`, stroke: '#fff', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, g);
         [x + 6, x + w - 22].forEach(q => el('rect', { x: q, y: ybase - 2.4, width: 16, height: 2.4, rx: 1, fill: '#0c1013' }, g));
         txt(g, x + 12, y + 16, i18n.t('CONTADOR DIGITAL'), { 'font-size': 10, 'font-weight': 700, fill: '#3a4855', 'letter-spacing': 1 });
-        txt(g, x + w - 12, y + 16, '0,1 ms', { 'font-size': 10, 'font-weight': 700, fill: '#3a4855', 'text-anchor': 'end' });
+        txt(g, x + w - 12, y + 16, i18n.num(0.1, 1) + ' ms', { 'font-size': 10, 'font-weight': 700, fill: '#3a4855', 'text-anchor': 'end' });
         // pantalla: a la izquierda, qué mide cada línea
         el('rect', { x: x + 9, y: y + 22, width: w - 18, height: 84, rx: 5, fill: '#1e2a33', stroke: '#0f171d' }, g);
         el('rect', { x: x + 14, y: y + 27, width: w - 28, height: 74, rx: 2.5, fill: 'url(#gLcd)', stroke: '#6f7c70', 'stroke-width': .8 }, g);
@@ -548,7 +548,7 @@
         K.contadorPantalla(g, 0, 0);
         return g;
     };
-    // Número de siete segmentos con coma: cifras = enteros + decimales
+    // Número de siete segmentos con coma (punto en inglés): cifras = enteros + decimales
     function numero(p, q, v, ent, dec) {
         K.vaciar(p);
         const c = Math.min(Math.pow(10, ent + dec) - 1, Math.floor(v * Math.pow(10, dec) + 1e-6));
@@ -557,7 +557,7 @@
         for (let i = 0; i < ent + dec; i++) {
             digito(p, x, q.y, q.w, q.h, str[i], q.w > 12 ? 3.4 : 2.4);
             x += q.w * 1.3;
-            if (i === ent - 1) { const r = q.w > 12 ? 3.4 : 2.6; el('rect', { x: x - r * .5, y: q.y + q.h - r, width: r, height: r, rx: .7, fill: '#1a2420', opacity: .93 }, p); el('path', { d: `M${x + r * .5} ${q.y + q.h} l${-r * .75} ${r * 1.5}`, stroke: '#1a2420', 'stroke-width': r * .6, 'stroke-linecap': 'round', opacity: .93 }, p); x += r * 1.6; }
+            if (i === ent - 1) { const r = q.w > 12 ? 3.4 : 2.6; el('rect', { x: x - r * .5, y: q.y + q.h - r, width: r, height: r, rx: .7, fill: '#1a2420', opacity: .93 }, p); if (i18n.lang !== 'en') el('path', { d: `M${x + r * .5} ${q.y + q.h} l${-r * .75} ${r * 1.5}`, stroke: '#1a2420', 'stroke-width': r * .6, 'stroke-linecap': 'round', opacity: .93 }, p); x += r * 1.6; }
         }
     }
     K.contadorPantalla = function (g, t, dt) { numero(g._t, g._tp, t, 2, 4); numero(g._dt, g._dtp, dt, 1, 4); };

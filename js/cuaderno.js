@@ -509,7 +509,7 @@ function pintarCuaderno(mantenerFoco) {
         });
         html += '</tbody></table>';
         if (bach && paso <= 4) html += `<p class="nota-tabla">${T('Cinta: ± 1 mm. Contador: ± 0,1 ms. El electroimán suelta con 1 o 2 ms de retraso.')}</p>`;
-        if (paso === 3) html += `<table class="t3 cal calc"><tbody><tr${abierto('v_r1', paso) ? ' class="act"' : ''}><th scope="row">${T('Velocidad al pasar')}, <i>v</i><small>0,0100 m / Δt</small></th><td>${caja('v_r1', 'Velocidad al pasar por la fotopuerta: valor')}${cajaUni('v_r1', 'Velocidad al pasar por la fotopuerta')}</td></tr></tbody></table>`;
+        if (paso === 3) html += `<table class="t3 cal calc"><tbody><tr${abierto('v_r1', paso) ? ' class="act"' : ''}><th scope="row">${T('Velocidad al pasar')}, <i>v</i><small>${i18n.num(0.01, 4)} m / Δt</small></th><td>${caja('v_r1', 'Velocidad al pasar por la fotopuerta: valor')}${cajaUni('v_r1', 'Velocidad al pasar por la fotopuerta')}</td></tr></tbody></table>`;
         if (paso >= 3 && paso <= 4) html += tecHtml();
     }
     // preguntas de conclusión

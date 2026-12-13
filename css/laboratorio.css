@@ -397,6 +397,7 @@ body.escritorio .estado { left: 485px; top: auto; bottom: 24px; transform: trans
 .t3.cal.calc .caja.uni { width: 88px; }
 .t3.cal td, .t3.cal tbody th { padding-top: 2px; padding-bottom: 2px; }
 .t3.cal th small { font-size: 13px; line-height: 1.15; white-space: nowrap; }
+html[lang="eu"] .t3.cal th small { white-space: normal; }   /* «batez bestekoa» no cabe en una línea */
 .t3.cal.calc { border-top: 2px solid var(--linea-fina); }
 .t3.cal i { font-style: italic; font-family: Georgia, "Times New Roman", serif; }
 .t3.cal tr.act th { color: var(--toque); }

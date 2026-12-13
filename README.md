@@ -5,8 +5,9 @@ un carril inclinado, lo suelta un electroimán y una **fotopuerta** con contador
 (*t*) y cuánto tarda su bandera de 10,0 mm en cruzar el haz (Δ*t*). Con las gráficas *x*–*t*, *x*–*t*² y *v*–*t*
 el alumno calcula la aceleración y comprueba que el movimiento es uniformemente acelerado.
 
-Forma parte de la gama **Prácticas de laboratorio** de [simulaciencia.es](https://simulaciencia.es). De momento solo
-está en español.
+Forma parte de la gama **Prácticas de laboratorio** de [simulaciencia.es](https://simulaciencia.es). Está en español,
+inglés (`?lang=en`), catalán (`?lang=ca`), euskera (`?lang=eu`) y gallego (`?lang=gl`): los textos están en
+`js/i18n-{en,ca,eu,gl}.js`, con el texto español como clave (ver `js/i18n.js`).
 
 ## Lo que deja ver y en la pizarra no se ve
 

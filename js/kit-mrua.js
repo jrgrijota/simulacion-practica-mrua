@@ -516,7 +516,7 @@
         el('path', { d: `M${x + 9} ${y + 1.6} H${x + w - 9}`, stroke: '#fff', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, g);
         [x + 6, x + w - 22].forEach(q => el('rect', { x: q, y: ybase - 2.4, width: 16, height: 2.4, rx: 1, fill: '#0c1013' }, g));
         txt(g, x + 12, y + 16, i18n.t('CONTADOR DIGITAL'), { 'font-size': 10, 'font-weight': 700, fill: '#3a4855', 'letter-spacing': 1 });
-        txt(g, x + w - 12, y + 16, '0,1 ms', { 'font-size': 10, 'font-weight': 700, fill: '#3a4855', 'text-anchor': 'end' });
+        txt(g, x + w - 12, y + 16, i18n.num(0.1, 1) + ' ms', { 'font-size': 10, 'font-weight': 700, fill: '#3a4855', 'text-anchor': 'end' });
         // pantalla: a la izquierda, qué mide cada línea
         el('rect', { x: x + 9, y: y + 22, width: w - 18, height: 84, rx: 5, fill: '#1e2a33', stroke: '#0f171d' }, g);
         el('rect', { x: x + 14, y: y + 27, width: w - 28, height: 74, rx: 2.5, fill: 'url(#gLcd)', stroke: '#6f7c70', 'stroke-width': .8 }, g);

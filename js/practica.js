@@ -93,6 +93,13 @@ function soltar() {
     E.fotos = []; E.tFoto = 0; renderFotos();
     anunciar(i18n.t('Carrito suelto.'));
 }
+// Si se coge el carrito antes de que la bandera llegue al haz, esa bajada no vale: el contador se para
+function pararBajada() {
+    const k = E.cont;
+    if (!k.marcha) return;
+    k.marcha = false; k.tSuelta = null; renderContador();
+    aviso(i18n.t('Has parado el carrito antes de la fotopuerta: esa bajada no cuenta. Súbelo al electroimán y suéltalo otra vez.'));
+}
 function ceroContador() {
     const k = E.cont; if (k.marcha) return;
     k.t = 0; k.dt = 0; renderContador();
@@ -146,6 +153,15 @@ function reiniciar() {
     pasoAnterior = -1;
     actualizarMandos();
     actualizarInterfaz();
+}
+// Antes de borrar un cuaderno con trabajo hecho se pide un segundo toque
+let confirma = { que: '', t: 0 };
+function hayTrabajo() { return guiada() ? Object.values(CU.ok).some(Boolean) : E.medidas.length > 2; }
+function seguro(que) {
+    if (!hayTrabajo() || (confirma.que === que && ahora - confirma.t < 6000)) { confirma = { que: '', t: 0 }; return true; }
+    confirma = { que, t: ahora };
+    aviso(i18n.t('Se borrará todo lo que llevas hecho. Pulsa otra vez para confirmar.'));
+    return false;
 }
 function elegirRampa(id) {
     E.rampa = listaRampas().find(c => String(c.id) === String(id)) || E.rampa;
@@ -304,7 +320,7 @@ function prepararPuntero() {
             const loc = capa.carroG.getScreenCTM().inverse(), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
             const pl = p.matrixTransform(loc);
             arrastre = { que, dr: r - c.r, r0: r, era: c.est, movido: false, pesa: c.pesas > 0 && pl.y < -K.CARRO.alto - 14 && (pl.x < 45 || pl.x > LARGO_C * S - 45) };
-            if (c.est === 'libre') { c.v = 0; c.est = 'cogido'; }
+            if (c.est === 'libre') { c.v = 0; c.est = 'cogido'; pararBajada(); }
         }
         else if (que === 'pesa') { arrastre = { que, x0: q.x, y0: q.y, movido: false }; }
         else return;
@@ -320,7 +336,7 @@ function prepararPuntero() {
         else if (a.que === 'puerta') moverPuertaA(r - a.dr);
         else if (a.que === 'carro') {
             if (!a.movido && Math.abs(r - a.r0) < 6) return;
-            if (!a.movido && E.c.est !== 'cogido') { E.c.est = 'cogido'; E.cont.marcha = false; }
+            if (!a.movido && E.c.est !== 'cogido') { E.c.est = 'cogido'; pararBajada(); }
             a.movido = true; ponerCarroEn(r - a.dr);
         }
         else if (a.que === 'pesa') {
@@ -378,10 +394,16 @@ function prepararTeclado() {
     document.addEventListener('keydown', e => {
         if (e.key !== ' ' && e.code !== 'Space') return;
         const a = document.activeElement, tag = a && a.tagName;
-        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON' || e.repeat || E.bloqueado) return;
+        const casilla = tag === 'INPUT' && a.classList.contains('caja') && !a.classList.contains('uni');   // en las casillas de números nunca hace falta un espacio
+        if (E.bloqueado || (!casilla && (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON'))) return;
         if (a && a.closest && a.closest('.coger') && a !== capa.contG._soltar) return;
-        e.preventDefault(); soltar(); tecla(capa.contG._soltar);
+        e.preventDefault();
+        if (e.repeat) return;
+        soltar(); tecla(capa.contG._soltar);
     });
+    // tras un clic de ratón o de dedo el botón suelta el foco: si no, la barra espaciadora volvería a pulsarlo
+    document.addEventListener('click', e => { const b = e.detail > 0 && e.target.closest && e.target.closest('button'); if (b && !b.closest('#sobre')) b.blur(); });
+    window.addEventListener('beforeunload', e => { if (hayTrabajo()) { e.preventDefault(); e.returnValue = ''; } });
 }
 
 // ── Botones y cabecera ─────────────────────────────────────
@@ -416,11 +438,11 @@ function actualizarInterfaz() {
 function prepararControles() {
     const sel = document.getElementById('select-rampa');
     rellenarRampas();
-    sel.addEventListener('change', () => elegirRampa(sel.value));
+    sel.addEventListener('change', () => { if (seguro('rampa:' + sel.value)) elegirRampa(sel.value); else sel.value = String(E.rampa.id); sel.blur(); });
     sel.disabled = E.fijo;
     document.body.classList.toggle('fijo', E.fijo);
     const cambiarNivel = n => {
-        if (E.nivel === n) return;
+        if (E.nivel === n || !seguro('nivel:' + n)) return;
         setNivel(n);
         const lista = listaRampas();
         E.rampa = guiada() ? lista[0] : lista[Math.floor(Math.random() * lista.length)];
@@ -431,7 +453,7 @@ function prepararControles() {
     const cambiarCurso = c => { if (E.curso === c) return; setCurso(c); if (CU.rectaOk) { CU.rectaOk = false; CU.ok.a = false; CU.terminado = false; } actualizarInterfaz(); };
     document.getElementById('curso-eso').addEventListener('click', () => cambiarCurso('eso'));
     document.getElementById('curso-bach').addEventListener('click', () => cambiarCurso('bach'));
-    document.getElementById('btn-reiniciar').addEventListener('click', reiniciar);
+    document.getElementById('btn-reiniciar').addEventListener('click', () => { if (seguro('reiniciar')) reiniciar(); });
     document.querySelectorAll('button[data-parte]').forEach(b => b.addEventListener('click', () => { E.panX = b.dataset.parte === 'der' ? 206 : 0; ajustar(); actualizarMandos(); }));
     const bs = document.getElementById('cont-soltar'), bc = document.getElementById('cont-cero');
     bs.addEventListener('click', soltar);
@@ -447,7 +469,7 @@ function prepararControles() {
         if (!menu.hidden) { cerrar(); bAj.focus(); } else cerrarGrafica();
     });
     menu.querySelectorAll('.menu-temas button').forEach(b => b.addEventListener('click', () => setTema(b.dataset.tema, true)));
-    document.getElementById('btn-azar').addEventListener('click', () => { const l = listaRampas().filter(m => m !== E.rampa); elegirRampa(l[Math.floor(Math.random() * l.length)].id); cerrar(); });
+    document.getElementById('btn-azar').addEventListener('click', () => { if (!seguro('azar')) { cerrar(); return; } const l = listaRampas().filter(m => m !== E.rampa); elegirRampa(l[Math.floor(Math.random() * l.length)].id); cerrar(); });
     document.getElementById('btn-describir').addEventListener('click', () => { describirInstrumentos(); cerrar(); });
     document.getElementById('btn-enlace').addEventListener('click', () => {
         const url = enlaceClase(), nota = document.getElementById('nota-enlace');

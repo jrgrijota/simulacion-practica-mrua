@@ -262,5 +262,10 @@ window.I18N_GL = {
   "en la mano": "na man",
   "VISTA AMPLIADA ×5": "VISTA AMPLIADA ×5",
   "bajando": "baixando",
-  "subiendo": "subindo"
+  "subiendo": "subindo",
+  "Has parado el carrito antes de la fotopuerta: esa bajada no cuenta. Súbelo al electroimán y suéltalo otra vez.": "Paraches o carriño antes da fotoporta: esa baixada non conta. Súbeo ao electroimán e sóltao outra vez.",
+  "Se borrará todo lo que llevas hecho. Pulsa otra vez para confirmar.": "Borrarase todo o que levas feito. Preme outra vez para confirmar.",
+  "Ese tiempo ya lo tienes apuntado. Cada casilla es una bajada nueva: sube el carrito al electroimán y suéltalo otra vez.": "Ese tempo xa o tes apuntado. Cada casa é unha baixada nova: sube o carriño ao electroimán e sóltao outra vez.",
+  "Eso son milisegundos, y la tabla va en segundos: escribe {v}.": "Iso son milisegundos, e a táboa vai en segundos: escribe {v}.",
+  "El número está bien leído, pero no en esa unidad: {x} {u} no es donde sale el carrito. Mira en qué unidad está numerada la escala.": "O número está ben lido, pero non nesa unidade: {x} {u} non é onde sae o carriño. Mira en que unidade está numerada a escala."
 };

@@ -65,12 +65,23 @@ function renderGuion() {
 
 // ── Leer lo que escribe el alumno ──────────────────────────
 function leerNumero(texto) {
-    const m = /^(-?\d+(?:[.,]\d+)?)$/.exec(String(texto || '').trim().replace('−', '-').replace(/\s+/g, ''));
+    const m = /^(-?\d+(?:[.,]\d+)?)$/.exec(String(texto || '').trim().replace('−', '-').replace(/['’´]/g, ',').replace(/\s+/g, ''));
     if (!m) return null;
     const num = m[1].replace(',', '.');
     return { x: parseFloat(num), dec: num.includes('.') ? num.split('.')[1].length : 0 };
 }
-function unidad(texto) { return String(texto || '').toLowerCase().replace(/[\s·*.×()]/g, '').replace(/−/g, '-').replace('²', '2').replace('^', '').replace(/metros|metro|metres|metre|meters|meter/, 'm'); }
+function unidad(texto) {
+    return String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s·*.×()]/g, '').replace(/[−⁻]/g, '-').replace(/²/g, '2').replace(/¹/g, '1').replace('^', '')
+        .replace(/centimet(?:ro|re|er)s?|cms/g, 'cm').replace(/mill?imet(?:ro|re|er)s?|mms/g, 'mm').replace(/met(?:ro|re|er)s?|mts?/g, 'm').replace(/segundos?|segons?|seconds?|segs?|secs?|sg/g, 's').replace(/^m\/seg$/, 'm/s');
+}
+// «10,0 cm» escrito entero en la casilla del número: se separa (si la unidad es la de la columna, o la casilla de la unidad está vacía)
+function separarUnidad(id, conUnidad) {
+    const t = String(CU.txt[id] || '').trim(), m = /^(-?[\d.,'’´]+)\s*([a-zA-Zµ/²·⁻¹\-^ 0-9]*[a-zA-Z²][a-zA-Z/²·⁻¹\-^ 0-9]*)$/.exec(t);
+    if (!m || !leerNumero(m[1])) return;
+    const u = unidad(m[2]);
+    if (conUnidad) { if (!String(CU.uni[id] || '').trim() || unidad(CU.uni[id]) === u) { CU.txt[id] = m[1]; CU.uni[id] = m[2].trim(); } }
+    else if (u === (id.startsWith('x_') || id === 'xr' ? 'cm' : 's')) CU.txt[id] = m[1];
+}
 const U_A = ['m/s2', 'ms-2', 'm/s/s'];
 const n1 = v => i18n.num(v, 1), n2 = v => i18n.num(v, 2), n3 = v => i18n.num(v, 3), n4 = v => i18n.num(v, 4);
 const ms = v => i18n.num(v * 1000, 1);
@@ -104,7 +115,9 @@ function revisarTiempo(m, x, e, campo, o) {
     if (!m) {
         if (E.cont.marcha) return T('El carrito todavía no ha llegado a la fotopuerta.');
         if (!ult) return T('Ese tiempo no ha salido del contador. Pulsa SOLTAR y apunta lo que marca.');
-        const otro = campo === 'vt' ? 'vdt' : 'vt';
+        const otro = campo === 'vt' ? 'vdt' : 'vt', igual = v => Math.abs(v - x) < 0.00005;
+        if (E.medidas.some(q => q[campo === 'vt' ? 'usado' : 'usadoDt'] && igual(q[campo]))) return T('Ese tiempo ya lo tienes apuntado. Cada casilla es una bajada nueva: sube el carrito al electroimán y suéltalo otra vez.');
+        if (E.medidas.some(q => Math.abs(q[campo] * 1000 - x) < 0.05)) return T('Eso son milisegundos, y la tabla va en segundos: escribe {v}.', { v: n4(x / 1000) });
         if (E.medidas.some(q => Math.abs(q[otro] - x) < 0.00005)) return T(campo === 'vt' ? 'Ese es Δt, lo que tarda la bandera en cruzar el haz. Aquí va t, el tiempo desde la salida.' : 'Ese es t, el tiempo desde la salida. Aquí va Δt, lo que tarda la bandera en cruzar el haz.');
         if (Math.abs(ult[campo] - x) < 0.01 || e.dec !== 4) return T('Copia el tiempo del contador con sus cuatro decimales: marca {v} s.', { v: n4(ult[campo]) });
         return T('Ese tiempo no es el de tu última bajada: el contador marca {v} s.', { v: n4(ult[campo]) });
@@ -122,7 +135,9 @@ function comprobar(id) {
     const bien = msg => { CU.ok[id] = true; CU.tec = { tipo: 'bien', msg }; };
     const revisa = msg => { CU.ok[id] = false; CU.tec = { tipo: 'revisa', msg }; };
     const hecho = () => { renderGuion(); renderCuaderno(true); if (CU.tec) anunciar((CU.tec.tipo === 'bien' ? '' : T('Revisa:') + ' ') + CU.tec.msg); };
-    const e = leerNumero(texto), conUnidad = ['x0', 'v_r1', 'a', 'xr'].includes(id), u = unidad(CU.uni[id]);
+    const conUnidad = ['x0', 'v_r1', 'a', 'xr'].includes(id);
+    separarUnidad(id, conUnidad);
+    const e = leerNumero(CU.txt[id]), u = unidad(CU.uni[id]);
     CU.huella = null;
     if (!e) { revisa(T(conUnidad ? 'En la primera casilla escribe solo el número, por ejemplo {ej}. La unidad va en la casilla de al lado.' : 'Escribe solo el número, por ejemplo {ej}. La unidad ya está en la cabecera de la tabla.', { ej: n1(21.5) })); return hecho(); }
     if (conUnidad && !u) { revisa(T('Falta la unidad: un número sin unidad no dice qué has medido. Escríbela en la casilla de al lado.')); return hecho(); }
@@ -134,6 +149,7 @@ function comprobar(id) {
         const mm = x * f, dec = e.dec - (f === 1 ? -1 : f === 1000 ? 2 : 0);
         if (E.c.est !== 'iman') revisa(T('Para ver dónde sale, el carrito tiene que estar sujeto por el electroimán: tócalo para subirlo.'));
         else if (Math.abs(mm - R_SALIDA) <= 1) revisa(T('Esa es la trasera del carrito. La salida la marca el índice rojo, que baja desde el borde delantero de la bandera: ese borde es el que corta el haz.'));
+        else if (Math.abs(mm - X_SALIDA) > 0.8 && ['cm', 'mm', 'm'].some(k => k !== u && Math.abs(x * { cm: 10, mm: 1, m: 1000 }[k] - X_SALIDA) <= 0.8)) revisa(T('El número está bien leído, pero no en esa unidad: {x} {u} no es donde sale el carrito. Mira en qué unidad está numerada la escala.', { x: texto, u: CU.uni[id].trim() }));
         else if (Math.abs(mm - X_SALIDA) > 0.8) revisa(T('No coincide. Lleva la lupa hasta el índice rojo del carrito y lee la escala en la vista ampliada.'));
         else if (dec === 0) revisa(T('Faltan cifras: la escala da milímetros. Escribe también la décima de centímetro.'));
         else if (dec > 1) revisa(T('Sobran cifras: con esta escala no se aprecia menos de un milímetro.'));
@@ -190,6 +206,7 @@ function comprobar(id) {
             const v = x * f;
             if (Math.abs(x - BANDERA / dt) / (BANDERA / dt) < .01) revisa(T('Pasa la bandera a metros: 10,0 mm = 0,0100 m.'));
             else if (Math.abs(v - d.x / d.t) / (d.x / d.t) < .02) revisa(T('Eso es x / t. La velocidad al pasar por la fotopuerta sale de la bandera: v = 0,0100 m / Δt.'));
+            else if (e.dec < Math.max(0, 2 - Math.floor(Math.log10(v0 / f))) && Math.abs(v - v0) / v0 < .13) revisa(T('Faltan cifras: escribe la velocidad con tres cifras, como {v} m/s.', { v: n3(v0) }));
             else if (Math.abs(v - v0) / v0 > .006) revisa(T('Repasa la cuenta: v = 0,0100 m / {d} s.', { d: n4(dt) }));
             else if (e.dec < (f === 1 ? 2 : 0)) revisa(T('Faltan cifras: escribe la velocidad con tres cifras, como {v} m/s.', { v: n3(v0) }));
             else { CU.val.v_r1 = v0; bien(T('v = {v} m/s al pasar por la fotopuerta.', { v: n3(v0) })); }

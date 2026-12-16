@@ -262,5 +262,10 @@ window.I18N_EU = {
   "en la mano": "eskuan",
   "VISTA AMPLIADA ×5": "IRUDI HANDITUA ×5",
   "bajando": "jaisten",
-  "subiendo": "igotzen"
+  "subiendo": "igotzen",
+  "Has parado el carrito antes de la fotopuerta: esa bajada no cuenta. Súbelo al electroimán y suéltalo otra vez.": "Orga gelditu duzu fotoatera iritsi aurretik: jaitsiera horrek ez du balio. Igo elektroimanera eta askatu berriro.",
+  "Se borrará todo lo que llevas hecho. Pulsa otra vez para confirmar.": "Orain arte egindako guztia ezabatuko da. Sakatu berriro baieztatzeko.",
+  "Ese tiempo ya lo tienes apuntado. Cada casilla es una bajada nueva: sube el carrito al electroimán y suéltalo otra vez.": "Denbora hori idatzita duzu jada. Laukitxo bakoitza jaitsiera berri bat da: igo orga elektroimanera eta askatu berriro.",
+  "Eso son milisegundos, y la tabla va en segundos: escribe {v}.": "Hori milisegundoak dira, eta taula segundotan dago: idatzi {v}.",
+  "El número está bien leído, pero no en esa unidad: {x} {u} no es donde sale el carrito. Mira en qué unidad está numerada la escala.": "Zenbakia ondo irakurrita dago, baina ez unitate horretan: {x} {u} ez da orga abiatzen den lekua. Begiratu zein unitatetan dagoen zenbakituta eskala."
 };

@@ -262,5 +262,10 @@ window.I18N_EN = {
   "en la mano": "in your hand",
   "VISTA AMPLIADA ×5": "MAGNIFIED VIEW ×5",
   "bajando": "rolling down",
-  "subiendo": "going up"
+  "subiendo": "going up",
+  "Has parado el carrito antes de la fotopuerta: esa bajada no cuenta. Súbelo al electroimán y suéltalo otra vez.": "You stopped the trolley before the light gate: that run does not count. Take it back to the electromagnet and release it again.",
+  "Se borrará todo lo que llevas hecho. Pulsa otra vez para confirmar.": "Everything you have done will be erased. Press again to confirm.",
+  "Ese tiempo ya lo tienes apuntado. Cada casilla es una bajada nueva: sube el carrito al electroimán y suéltalo otra vez.": "You have already written that time down. Each box is a new run: take the trolley back to the electromagnet and release it again.",
+  "Eso son milisegundos, y la tabla va en segundos: escribe {v}.": "Those are milliseconds, and the table is in seconds: write {v}.",
+  "El número está bien leído, pero no en esa unidad: {x} {u} no es donde sale el carrito. Mira en qué unidad está numerada la escala.": "The number is read correctly, but not in that unit: {x} {u} is not where the trolley starts. Check which unit the scale is numbered in."
 };

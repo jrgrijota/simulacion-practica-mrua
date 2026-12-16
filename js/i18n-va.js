@@ -263,5 +263,10 @@ window.I18N_VA = {
   "en la mano": "a la mà",
   "VISTA AMPLIADA ×5": "VISTA AMPLIADA ×5",
   "bajando": "baixant",
-  "subiendo": "pujant"
+  "subiendo": "pujant",
+  "Has parado el carrito antes de la fotopuerta: esa bajada no cuenta. Súbelo al electroimán y suéltalo otra vez.": "Has parat el carretó abans de la fotoporta: esta baixada no compta. Puja'l a l'electroimant i deixa'l anar una altra vegada.",
+  "Se borrará todo lo que llevas hecho. Pulsa otra vez para confirmar.": "S'esborrarà tot el que has fet. Prem una altra vegada per a confirmar-ho.",
+  "Ese tiempo ya lo tienes apuntado. Cada casilla es una bajada nueva: sube el carrito al electroimán y suéltalo otra vez.": "Este temps ja el tens anotat. Cada casella és una baixada nova: puja el carretó a l'electroimant i deixa'l anar una altra vegada.",
+  "Eso son milisegundos, y la tabla va en segundos: escribe {v}.": "Això són mil·lisegons, i la taula va en segons: escriu {v}.",
+  "El número está bien leído, pero no en esa unidad: {x} {u} no es donde sale el carrito. Mira en qué unidad está numerada la escala.": "El número està ben llegit, però no en eixa unitat: {x} {u} no és on ix el carretó. Mira en quina unitat està numerada l'escala."
 };

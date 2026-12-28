@@ -106,7 +106,7 @@ function dibujarBanco() {
     capa.cableIman = K.cable(capa.cablesFondo, '#7a1f17');
     capa.cableFoto = K.cable(capa.cablePuerta);
     capa.carro.setAttribute('aria-hidden', 'false');
-    interactivo(capa.carro, T('Carrito. Flechas: moverlo por el carril. Intro: llevarlo al electroimán o soltarlo.'));
+    interactivo(capa.carro, T('Carrito. Flechas: moverlo por el carril. Intro: llevarlo al electroimán o soltarlo.'), 'slider');
     capa.puertaG = K.g(capa.puerta);
     interactivo(capa.puerta, T('Fotopuerta. Flechas: moverla por el carril.'), 'slider');
     capa.lupaG = K.g(capa.lupaMano);
@@ -169,6 +169,7 @@ function renderCarro() {
 }
 function moverCarro() {
     capa.carroG.setAttribute('transform', `translate(${lx(E.c.r).toFixed(2)} ${-K.RIEL})`);
+    capa.carro.setAttribute('aria-valuenow', (+E.c.r || 0).toFixed(3));
     capa.carro.setAttribute('aria-valuetext', i18n.t(E.c.est === 'iman' ? 'Sujeto por el electroimán' : 'Carrito en el carril'));
     const corta = cortaHaz(E.c.r);
     if (capa.fotoG) K.fotoLuz(capa.fotoG, corta);

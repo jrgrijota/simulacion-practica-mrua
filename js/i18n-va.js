@@ -242,7 +242,7 @@ window.I18N_VA = {
   "x = ½ · a · t², así que la pendiente de la recta es a / 2.": "x = ½ · a · t², així que el pendent de la recta és a / 2.",
   "La velocidad frente al tiempo": "La velocitat en funció del temps",
   "Abre la gráfica v frente a t y enciende las fotos cada 0,1 s (botón del mueble) para ver la última bajada.": "Obre la gràfica v en funció de t i encén les fotos cada 0,1 s (botó del moble) per veure l'última baixada.",
-  "Reto: que tarde 1,500 s": "Repte: que trigui 1,500 s",
+  "Reto: que tarde 1,500 s": "Repte: que trigue 1,500 s",
   "Calcula con tu a qué x hace falta, pon ahí la fotopuerta y compruébalo. Quita antes las pesas.": "Calcula amb la teua a quina x cal, posa-hi la fotoporta i comprova-ho. Treu abans les peses.",
   "Abre la gráfica, pasa a x frente a t² y ajusta la recta por mínimos cuadrados.": "Obre la gràfica, passa a x en funció de t² i ajusta la recta per mínims quadrats.",
   "Salida de la bandera: valor": "Sortida de la bandera: valor",

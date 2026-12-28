@@ -5,7 +5,7 @@
 //  frontal, luz arriba a la izquierda, sombra en la pared y de
 //  contacto), pero a 0,75 px = 1 mm para que quepa un carril de
 //  más de un metro. La lupa y el cartel salen de la biblioteca
-//  (js/lab/); el carril, el carrito, la fotopuerta, el
+//  (almacén común: laboratorio/material/); el carril, el carrito, la fotopuerta, el
 //  electroimán y el contador son material nuevo.
 // ============================================================
 (function () {
